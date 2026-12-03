@@ -59,7 +59,7 @@
         "yiisoft/config": "^1.6.2",
         "yiisoft/definitions": "^3.4.1",
         "yiisoft/di": "^1.4.1",
-        "yiisoft/error-handler": "^4.3.2",
+        "yiisoft/error-handler": "^4.3.3",
         "yiisoft/files": "^2.1",
         "yiisoft/friendly-exception": "^1.2",
         "yiisoft/html": "^4.1",

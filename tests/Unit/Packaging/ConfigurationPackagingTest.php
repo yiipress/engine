@@ -110,6 +110,7 @@ final class ConfigurationPackagingTest extends TestCase
         foreach ([$dockerfile, $macosScript, $windowsScript] as $source) {
             self::assertStringContainsString('xmlwriter', $source);
             self::assertStringNotContainsString(',xml,xmlwriter', $source);
+            self::assertDoesNotMatchRegularExpression('/\bdom\b/', $source);
         }
     }
 
