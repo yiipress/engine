@@ -54,6 +54,7 @@ use YiiPress\Hook\BuildContext;
 use YiiPress\Hook\BuildFinishedEvent;
 use YiiPress\Hook\BuildStartedEvent;
 use YiiPress\I18n\UiText;
+use YiiPress\Hook\ProjectEventDispatcher;
 use YiiPress\Processor\ContentProcessorPipeline;
 use YiiPress\Processor\ProjectProcessorConfigurator;
 use YiiPress\RuntimePaths;
@@ -238,6 +239,7 @@ final class BuildCommand extends Command
         try {
             $siteConfig = $parser->parseSiteConfig($contentDir);
             $this->configureProjectProcessors($contentDir, $siteConfig);
+            $eventDispatcher = ProjectEventDispatcher::load($contentDir, $siteConfig->lifecyclePlugins, $this->eventDispatcher);
         } catch (FriendlyExceptionInterface $e) {
             $this->writeFriendlyException($output, $e);
             $this->writeProfile($output, $profile);
@@ -286,7 +288,7 @@ final class BuildCommand extends Command
                 $sourceInventory = $this->collectSourceInventory(
                     $contentDir,
                     array_keys($allAssetMappings),
-                    $siteConfig->processors,
+                    $siteConfig,
                 );
                 $configFiles = $sourceInventory['configFiles'];
                 $allSourceFiles = $sourceInventory['allSourceFiles'];
@@ -367,7 +369,7 @@ final class BuildCommand extends Command
                 $sourceInventory = $this->collectSourceInventory(
                     $contentDir,
                     array_keys($allAssetMappings),
-                    $siteConfig->processors,
+                    $siteConfig,
                 );
                 $configFiles = $sourceInventory['configFiles'];
                 $allSourceFiles = $sourceInventory['allSourceFiles'];
@@ -428,7 +430,7 @@ final class BuildCommand extends Command
                 }
             }
 
-            $customDependencies = $this->collectProjectProcessorFiles($contentDir, $siteConfig->processors) !== [];
+            $customDependencies = $siteConfig->lifecyclePlugins !== [] || $this->collectProjectProcessorFiles($contentDir, $siteConfig->processors) !== [];
             foreach ($this->templateResolver->templateDirs() as $templateDir) {
                 if ($templateDir !== $rootPath . '/themes/minimal') {
                     $customDependencies = true;
@@ -458,7 +460,7 @@ final class BuildCommand extends Command
                 noWrite: $noWrite,
             );
 
-            $this->eventDispatcher?->dispatch(new BuildStartedEvent($buildContext, $siteConfig, $navigation, $collections, $authors));
+            $eventDispatcher?->dispatch(new BuildStartedEvent($buildContext, $siteConfig, $navigation, $collections, $authors));
 
             /** @var array<string, list<Entry>> $rawEntriesByCollection */
             $rawEntriesByCollection = [];
@@ -687,7 +689,7 @@ final class BuildCommand extends Command
                 ? new TranslationIndex($indexedEntries, $siteConfig->i18n)
                 : null;
 
-            $writer = new ParallelEntryWriter($this->contentPipeline, $this->templateResolver, $cache, $assetManifest, $relatedIndex, $translationIndex, $this->eventDispatcher);
+            $writer = new ParallelEntryWriter($this->contentPipeline, $this->templateResolver, $cache, $assetManifest, $relatedIndex, $translationIndex, $eventDispatcher);
             $effectiveEntryWorkerCount = $writer->workerCountFor(count($tasksToWrite), $workerCount);
             $profile->switchTo('write entries');
             $entriesWritten = $writer->write($siteConfig, $tasksToWrite, $contentDir, $workerCount, $navigation, $crossRefResolver, $authors, $noWrite);
@@ -1159,7 +1161,7 @@ final class BuildCommand extends Command
                 }
                 $manifest->save();
             }
-            $this->eventDispatcher?->dispatch(new BuildFinishedEvent($buildContext, $siteConfig));
+            $eventDispatcher?->dispatch(new BuildFinishedEvent($buildContext, $siteConfig));
             $sharedOutputs?->save();
 
             $profile->stop();
@@ -1894,7 +1896,7 @@ final class BuildCommand extends Command
     private function collectSourceInventory(
         string $contentDir,
         array $assetSourceFiles,
-        ProcessorConfig $processorConfig,
+        SiteConfig $siteConfig,
     ): array {
         $configFiles = array_filter([
             $contentDir . '/config.yaml',
@@ -1913,6 +1915,18 @@ final class BuildCommand extends Command
             /** @var SplFileInfo $item */
             if ($item->isDir()) {
                 $name = $item->getFilename();
+                if ($name === 'lifecycle-plugins' && $siteConfig->lifecyclePlugins !== []) {
+                    $pluginFiles = new RecursiveIteratorIterator(
+                        new RecursiveDirectoryIterator($item->getPathname(), RecursiveDirectoryIterator::SKIP_DOTS),
+                    );
+                    foreach ($pluginFiles as $pluginFile) {
+                        /** @var SplFileInfo $pluginFile */
+                        if ($pluginFile->isFile()) {
+                            $configFiles[] = $pluginFile->getPathname();
+                        }
+                    }
+                    continue;
+                }
                 if ($name === 'assets' || $name === 'authors' || $name === 'templates' || $name === 'data') {
                     if ($name === 'data') {
                         foreach ($this->collectDataFiles($item->getPathname()) as $dataFile) {
@@ -1979,7 +1993,7 @@ final class BuildCommand extends Command
         }
 
         $templateFiles = $this->collectTemplateFiles();
-        $processorFiles = $this->collectProjectProcessorFiles($contentDir, $processorConfig);
+        $processorFiles = $this->collectProjectProcessorFiles($contentDir, $siteConfig->processors);
         $configFiles = array_values(array_unique([...$configFiles, ...$templateFiles, ...$processorFiles]));
         sort($configFiles);
         sort($contentFiles);

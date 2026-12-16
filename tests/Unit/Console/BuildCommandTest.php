@@ -158,6 +158,95 @@ final class BuildCommandTest extends TestCase
         assertFileExists($outputDir . '/index/index.html');
     }
 
+    public function testLifecyclePluginsRunInOrderInWorkersAndTrackSupportFiles(): void
+    {
+        $files = [
+            'config.yaml' => "title: Test\nbase_url: https://example.com\nlanguages: [en]\nlifecycle_plugins: [badge/main.php, final.php]\n",
+            'blog/_collection.yaml' => "title: Blog\npermalink: /blog/:slug/\n",
+            'events.yaml' => '',
+            'lifecycle-plugins/disabled.php' => '<?php throw new RuntimeException("unexpected plugin");',
+            'lifecycle-plugins/badge/label.txt' => 'First',
+            'lifecycle-plugins/badge/main.php' => <<<'PLUGIN'
+<?php
+use YiiPress\Hook\BuildStartedEvent;
+use YiiPress\Hook\BuildFinishedEvent;
+use YiiPress\Hook\RenderStartedEvent;
+use YiiPress\Hook\RenderFinishedEvent;
+
+$log = dirname(__DIR__, 2) . '/events.yaml';
+$label = file_get_contents(__DIR__ . '/label.txt');
+return ['version' => 1, 'listeners' => [
+    BuildStartedEvent::class => static fn() => file_put_contents($log, 'start', FILE_APPEND),
+    BuildFinishedEvent::class => static fn() => file_put_contents($log, 'finish', FILE_APPEND),
+    RenderStartedEvent::class => static function (RenderStartedEvent $event) use (&$current): void {
+        $current = $event->permalink;
+    },
+    RenderFinishedEvent::class => static function (RenderFinishedEvent $event) use (&$current, $label): void {
+        $event->setHtml($event->html() . "<p>$label $current</p>");
+    },
+]];
+PLUGIN,
+            'lifecycle-plugins/final.php' => <<<'PLUGIN'
+<?php
+use YiiPress\Hook\RenderFinishedEvent;
+
+return ['version' => 1, 'listeners' => [
+    RenderFinishedEvent::class => static function (RenderFinishedEvent $event): void {
+        $event->setHtml(str_replace('<p>First ', '<p>Changed ', $event->html()));
+    },
+]];
+PLUGIN,
+        ];
+        for ($i = 0; $i < 128; $i++) {
+            $files["blog/post-$i.md"] = "---\ntitle: Page $i\ndate: 2024-01-01\n---\nPage.";
+        }
+
+        $contentDir = $this->createMinimalContent($files);
+        $result = $this->runBuildResult($contentDir, '--workers=2');
+        assertSame(0, $result['exitCode'], $result['output']);
+        assertStringContainsString('2 workers', $result['output']);
+        assertSame('startfinish', file_get_contents($contentDir . '/events.yaml'));
+        self::assertDirectoryDoesNotExist($this->outputDir . '/lifecycle-plugins');
+        foreach ([0, 127] as $index) {
+            $html = file_get_contents($this->outputDir . "/blog/post-$index/index.html");
+            assertStringContainsString("<p>Changed /blog/post-$index/</p>", $html);
+        }
+
+        $unchanged = $this->runBuildResult($contentDir, '--workers=1');
+        assertStringContainsString('No changes detected', $unchanged['output']);
+        assertSame('startfinish', file_get_contents($contentDir . '/events.yaml'));
+
+        file_put_contents($contentDir . '/lifecycle-plugins/badge/label.txt', 'Second');
+        $this->runBuild($contentDir, '--workers=1');
+        $html = file_get_contents($this->outputDir . '/blog/post-0/index.html');
+        assertStringContainsString('<p>Second /blog/post-0/</p>', $html);
+        assertStringNotContainsString('Changed /blog/post-0/', $html);
+    }
+
+    public function testRejectsInvalidLifecyclePlugins(): void
+    {
+        $contentDir = $this->createMinimalContent([
+            'lifecycle-plugins/bad.php' => '<?php return ["version" => 1, "listeners" => ["missing" => static fn() => null]];',
+            'lifecycle-plugins/empty.php' => '<?php return ["version" => 1];',
+            'lifecycle-plugins/new.php' => '<?php return ["version" => 2];',
+            'lifecycle-plugins/valid.php' => '<?php return ["version" => 1, "listeners" => [YiiPress\Hook\BuildStartedEvent::class => static fn() => null]];',
+        ]);
+        foreach ([
+            'bad.php' => 'must be a list',
+            '[../outside.php]' => 'relative PHP paths',
+            '[missing.php]' => 'inside lifecycle-plugins/',
+            '[new.php]' => 'registration version 1',
+            '[empty.php]' => 'must return an event map',
+            '[bad.php]' => 'Invalid lifecycle listener',
+            '[valid.php, valid.php]' => 'Duplicate lifecycle plugin',
+        ] as $setting => $message) {
+            file_put_contents($contentDir . '/config.yaml', "title: Test\nlanguages: [en]\nlifecycle_plugins: $setting\n");
+            $result = $this->runBuildResult($contentDir);
+            assertSame(ExitCode::DATAERR, $result['exitCode'], $result['output']);
+            assertStringContainsString($message, $result['output']);
+        }
+    }
+
     public function testBuildAutoRegistersProjectThemes(): void
     {
         $tempDir = sys_get_temp_dir() . '/yiipress-build-project-theme-test-' . uniqid();

@@ -20,6 +20,7 @@ use YiiPress\Build\TemplateResolver;
 use YiiPress\Build\Theme;
 use YiiPress\Build\ThemeRegistry;
 use YiiPress\Content\Model\SiteConfig;
+use YiiPress\Hook\ProjectEventDispatcher;
 use YiiPress\Processor\ContentProcessorPipeline;
 use YiiPress\Processor\ProjectProcessorConfigurator;
 use Psr\EventDispatcher\EventDispatcherInterface;
@@ -99,7 +100,7 @@ final class WorkerCommand extends Command
             $job->assetManifest(),
             $job->relatedIndex(),
             $job->translationIndex(),
-            $this->eventDispatcher,
+            ProjectEventDispatcher::load($job->contentDir(), $job->siteConfig()->lifecyclePlugins, $this->eventDispatcher),
         );
         $writer->writeChunk($job->siteConfig(), $job->tasks(), $job->contentDir(), $job->navigation(), $job->crossRefResolver(), $job->authors(), $job->noWrite());
 

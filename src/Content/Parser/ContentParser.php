@@ -96,7 +96,7 @@ final class ContentParser
             }
 
             $name = $item->getFilename();
-            if ($name === 'assets' || $name === 'authors' || $name === 'data') {
+            if ($name === 'assets' || $name === 'authors' || $name === 'data' || $name === 'lifecycle-plugins') {
                 continue;
             }
 
@@ -150,7 +150,7 @@ final class ContentParser
             }
 
             $name = $item->getFilename();
-            if ($name === 'assets' || $name === 'authors' || $name === 'data') {
+            if ($name === 'assets' || $name === 'authors' || $name === 'data' || $name === 'lifecycle-plugins') {
                 continue;
             }
 
