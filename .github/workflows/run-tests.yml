@@ -8,6 +8,7 @@ on:
       - '*.*.*'
     paths: &test-paths
       - 'src/**'
+      - 'packages/plugin-api/**'
       - 'config/**'
       - 'tests/**'
       - 'themes/**'

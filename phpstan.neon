@@ -2,6 +2,7 @@ parameters:
     level: max
     paths:
         - src
+        - packages/plugin-api/src
         - yii
     tmpDir: runtime/cache/phpstan
     excludePaths:

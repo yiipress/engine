@@ -13,6 +13,7 @@ $finder = (new Finder())
     ->in([
         $root . '/config',
         $root . '/src',
+        $root . '/packages/plugin-api/src',
         $root . '/tests',
     ]);
 

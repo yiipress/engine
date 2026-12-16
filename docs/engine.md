@@ -46,6 +46,10 @@ Dependencies point inward: output depends on render, render depends on the index
 
 ## Source Layout
 
+`packages/plugin-api/src/` contains the public processor contracts and their input models.
+The engine consumes this library through a Composer path repository. Rendering, content
+parsing, hook dispatch, and feature-specific interfaces stay in the engine.
+
 ```
 src/
 ├── Console/       # build, serve, init, new, import, clean commands

@@ -44,6 +44,12 @@ $includeDirectories = [
     'vendor',
 ];
 
+// Composer links the local package by default. Traverse only this known link,
+// keeping the vendor path used by Composer's generated class map.
+if (is_link($root . '/vendor/yiipress/plugin-api')) {
+    $includeDirectories[] = 'vendor/yiipress/plugin-api';
+}
+
 foreach ($includeDirectories as $directory) {
     $path = $root . '/' . $directory;
     if (!is_dir($path)) {

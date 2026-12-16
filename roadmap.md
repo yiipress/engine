@@ -111,6 +111,7 @@
 ## Priority 7: Content extensions
 
 - [x] Built-in shortcodes (YouTube, Vimeo, figure, etc.) as a plugin
+- [x] [Extract processor interfaces into a Composer package](https://github.com/yiipress/engine/issues/86)
 - [x] Project-level content processors from `content/processors/` for binary users
 - [x] Table of contents generation from headings as a plugin
 - [x] Diagram support (Mermaid) as a plugin

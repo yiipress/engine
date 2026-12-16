@@ -4,7 +4,7 @@
         "Read more about it at https://getcomposer.org/doc/01-basic-usage.md#installing-dependencies",
         "This file is @generated automatically"
     ],
-    "content-hash": "d2787757b52e80797b17dff7de454623",
+    "content-hash": "fdba886137ddf4643c85973d8a1d579b",
     "packages": [
         {
             "name": "alexkart/curl-builder",
@@ -1893,6 +1893,32 @@
                 }
             ],
             "time": "2026-12-09T11:01:32+00:00"
+        },
+        {
+            "name": "yiipress/plugin-api",
+            "version": "0.1.x-dev",
+            "dist": {
+                "type": "path",
+                "url": "packages/plugin-api",
+                "reference": "aed85b8936b94c92e5d6c374512be57a2e73ee5c"
+            },
+            "require": {
+                "ext-mbstring": "*",
+                "php": "^8.5"
+            },
+            "type": "library",
+            "autoload": {
+                "psr-4": {
+                    "YiiPress\\": "src/"
+                }
+            },
+            "license": [
+                "BSD-3-Clause"
+            ],
+            "description": "Content processor interfaces and their input models for YiiPress",
+            "transport-options": {
+                "relative": true
+            }
         },
         {
             "name": "yiisoft/arrays",
@@ -8817,7 +8843,9 @@
     ],
     "aliases": [],
     "minimum-stability": "stable",
-    "stability-flags": {},
+    "stability-flags": {
+        "yiipress/plugin-api": 20
+    },
     "prefer-stable": false,
     "prefer-lowest": false,
     "platform": {
@@ -8835,5 +8863,5 @@
     "platform-dev": {
         "ext-posix": "*"
     },
-    "plugin-api-version": "2.9.0"
+    "plugin-api-version": "2.11.0"
 }

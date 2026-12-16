@@ -6,6 +6,7 @@ on:
       - master
     paths: &analysis-paths
       - 'src/**'
+      - 'packages/plugin-api/**'
       - 'config/**'
       - 'tests/**'
       - 'yii'

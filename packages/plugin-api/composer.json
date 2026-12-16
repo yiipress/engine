@@ -1,0 +1,15 @@
+{
+    "name": "yiipress/plugin-api",
+    "description": "Content processor interfaces and their input models for YiiPress",
+    "type": "library",
+    "license": "BSD-3-Clause",
+    "require": {
+        "php": "^8.5",
+        "ext-mbstring": "*"
+    },
+    "autoload": {
+        "psr-4": {
+            "YiiPress\\": "src/"
+        }
+    }
+}

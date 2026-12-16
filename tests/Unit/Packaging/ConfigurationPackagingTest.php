@@ -254,7 +254,7 @@ final class ConfigurationPackagingTest extends TestCase
         self::assertStringContainsString('$env:RUSTFLAGS = "-C target-feature=+crt-static"', $script);
         self::assertStringContainsString('upx', $script);
         self::assertStringNotContainsString('opcache,openssl,phar', $script);
-        self::assertStringContainsString('foreach ($directory in @("config", "src", "themes"))', $script);
+        self::assertStringContainsString('foreach ($directory in @("config", "packages", "src", "themes"))', $script);
         self::assertStringNotContainsString('"public"', $script);
     }
 
@@ -294,7 +294,7 @@ final class ConfigurationPackagingTest extends TestCase
         self::assertStringContainsString('cargo build --release --target "$CARGO_BUILD_TARGET"', $script);
         self::assertStringContainsString('chmod +x "$BIN_PATH"', $script);
         self::assertStringNotContainsString('opcache,openssl,pcntl', $script);
-        self::assertStringContainsString('for directory in config src themes; do', $script);
+        self::assertStringContainsString('for directory in config packages src themes; do', $script);
         self::assertStringNotContainsString('config public src themes', $script);
     }
 
@@ -825,6 +825,7 @@ final class ConfigurationPackagingTest extends TestCase
         self::assertStringContainsString('COPY config /app/config', $stage);
         self::assertStringNotContainsString('COPY public /app/public', $stage);
         self::assertStringContainsString('COPY src /app/src', $stage);
+        self::assertStringContainsString('COPY packages/plugin-api /app/packages/plugin-api', $stage);
         self::assertStringContainsString('COPY themes /app/themes', $stage);
         self::assertStringContainsString(
             'COPY build/package-phar.php build/PharArchiveFilter.php build/PharArchiveValidator.php build/PhpDocStripper.php /app/build/',
