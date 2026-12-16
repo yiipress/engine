@@ -231,7 +231,7 @@ switch between the light and dark color schemes. Custom themes can use `data-lan
 Attach line numbers to the language with no space. For example, `php{1,4-6}` highlights
 line 1 and lines 4 through 6. Counting starts at 1 and includes blank lines.
 
-````markdown
+````
 ```php{1}
 $name = 'YiiPress';
 echo 'Hello'; // [!code --]
