@@ -18,6 +18,8 @@ use function strtoupper;
 
 final class SyntaxHighlightProcessor implements ContentProcessorInterface, SiteConfigAwareProcessorInterface
 {
+    private const string LINE_RANGE = '[1-9]\d*(?:-[1-9]\d*)?';
+
     private string $theme = '';
 
     public function __construct(
@@ -35,9 +37,8 @@ final class SyntaxHighlightProcessor implements ContentProcessorInterface, SiteC
             return $content;
         }
 
-        $content = $this->addLanguageMetadata($content);
-
         try {
+            $content = $this->addLanguageMetadata($content);
             return $this->highlighter->highlightHtml($content, $this->theme === '' ? null : $this->theme);
         } catch (RuntimeException $e) {
             throw new RuntimeException("Failed to highlight code in entry \"{$entry->title}\".", 0, $e);
@@ -47,8 +48,10 @@ final class SyntaxHighlightProcessor implements ContentProcessorInterface, SiteC
     private function addLanguageMetadata(string $content): string
     {
         return preg_replace_callback(
-            '~<pre><code class=[^a-zA-Z0-9]*language-([a-zA-Z0-9_+.#-]+)[^>]*>.*?</code></pre>~s',
-            static function (array $matches): string {
+            '~<pre><code class=[^a-zA-Z0-9]*language-([a-zA-Z0-9_+.#-]+)'
+            . '(?:\{(' . self::LINE_RANGE . '(?:,' . self::LINE_RANGE . ')*)\})?'
+            . '[^>]*>(.*?)</code></pre>~s',
+            function (array $matches): string {
                 $language = strtolower($matches[1]);
                 $label = strtoupper($language);
 
@@ -56,7 +59,13 @@ final class SyntaxHighlightProcessor implements ContentProcessorInterface, SiteC
                     '<div class="code-block" data-language="%s"><span class="code-language-label">%s</span>%s</div>',
                     htmlspecialchars($language, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8'),
                     htmlspecialchars($label, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8'),
-                    $matches[0],
+                    CodeLineAnnotations::render(
+                        $this->highlighter,
+                        $this->theme === '' ? null : $this->theme,
+                        $language,
+                        $matches[2],
+                        $matches[3],
+                    ) ?? $matches[0],
                 );
             },
             $content,

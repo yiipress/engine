@@ -226,6 +226,28 @@ so they do not overlap the first line of code. Highlighted code remains readable
 switch between the light and dark color schemes. Custom themes can use `data-language` and
 `.code-language-label` without parsing the highlighted code.
 
+#### Annotating code lines
+
+Attach line numbers to the language with no space. For example, `php{1,4-6}` highlights
+line 1 and lines 4 through 6. Counting starts at 1 and includes blank lines.
+
+````markdown
+```php{1}
+$name = 'YiiPress';
+echo 'Hello'; // [!code --]
+echo "Hello, $name"; // [!code ++]
+return $name; // [!code focus]
+```
+````
+
+End a line with a space and a `//` or `#` comment containing one marker. Use
+`[!code highlight]` to highlight a line, `[!code focus]` to dim the surrounding lines,
+and `[!code ++]` or `[!code --]` to show additions or removals. The copy button keeps
+both added and removed lines and omits the markers and diff signs.
+
+Custom themes can style `.code-line` with the `.highlighted`, `.focused`, `.added`,
+and `.removed` classes. A block with focused lines has `pre.has-focused-lines`.
+
 ### Assets
 
 Asset fingerprinting is enabled by default. Disable it in `content/config.yaml` if needed:

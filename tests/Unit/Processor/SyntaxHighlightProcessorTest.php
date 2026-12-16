@@ -8,6 +8,7 @@ use YiiPress\Content\Model\Entry;
 use YiiPress\Content\Model\SiteConfig;
 use YiiPress\Highlighter;
 use YiiPress\Processor\SyntaxHighlightProcessor;
+use YiiPress\Render\MarkdownRenderer;
 use DateTimeImmutable;
 use PHPUnit\Framework\TestCase;
 
@@ -88,6 +89,55 @@ final class SyntaxHighlightProcessorTest extends TestCase
         $result = new SyntaxHighlightProcessor(new Highlighter())->process($html, $this->createEntry());
 
         assertSame($html, $result);
+    }
+
+    public function testRendersAnnotatedMarkdownAndKeepsCleanCopyText(): void
+    {
+        $markdown = <<<'MD'
+```php{1,3-4}
+$message = "<hello> & привет"; // [!code focus]
+
+/* comment
+   continues */
+echo 1; // [!code --]
+echo 2; // [!code ++]
+return; # [!code highlight]
+```
+MD;
+        $html = new MarkdownRenderer()->render($markdown);
+        $result = new SyntaxHighlightProcessor(new Highlighter())->process($html, $this->createEntry());
+
+        assertStringContainsString('class="has-focused-lines"', $result);
+        assertStringContainsString('aria-label="Line 1, focused, highlighted"', $result);
+        assertStringContainsString('aria-label="Line 3, highlighted"', $result);
+        assertStringContainsString('aria-label="Line 4, highlighted"', $result);
+        assertStringContainsString('aria-label="Line 5, removed"', $result);
+        assertStringContainsString('aria-label="Line 6, added"', $result);
+        assertStringContainsString('aria-label="Line 7, highlighted"', $result);
+        assertStringContainsString('font-style:italic', $result);
+        assertSame(7, substr_count($result, 'class="code-line'));
+        assertStringNotContainsString('[!code', $result);
+        assertStringNotContainsString('<hello>', $result);
+        $code = explode('</code>', explode('<code>', $result)[1])[0];
+        assertSame(
+            '$message = "<hello> & привет";' . "\n\n/* comment\n   continues */\necho 1;\necho 2;\nreturn;\n",
+            html_entity_decode(strip_tags($code), ENT_QUOTES | ENT_HTML5, 'UTF-8'),
+        );
+    }
+
+    public function testKeepsLiteralMarkersAndScopesAnnotationsToTheirBlock(): void
+    {
+        $plain = '<pre><code class="language-php">echo "// [!code ++]";</code></pre>';
+        $annotated = '<pre><code class="language-text{2-999999999}">a' . "\n" . 'b # [!code focus]</code></pre>';
+        $processor = new SyntaxHighlightProcessor(new Highlighter());
+        $entry = $this->createEntry();
+        $ordinary = $processor->process($plain, $entry);
+        assertStringNotContainsString('code-line', $ordinary);
+        assertStringContainsString('[!code ++]', strip_tags($ordinary));
+        $result = $processor->process($annotated . $plain, $entry);
+        assertSame(1, substr_count($result, 'has-focused-lines'));
+        assertStringContainsString('aria-label="Line 2, focused, highlighted"', $result);
+        assertStringContainsString('</span></code></pre></div>' . $ordinary, $result);
     }
 
     private function createEntry(): Entry
