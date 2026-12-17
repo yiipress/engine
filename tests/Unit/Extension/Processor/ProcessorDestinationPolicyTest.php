@@ -65,6 +65,23 @@ final class ProcessorDestinationPolicyTest extends TestCase
         self::assertSame('content/extensions/processors/acme/toc', $destination);
     }
 
+    public function testWindowsContentDirectoryInsideProject(): void
+    {
+        $destination = new ProcessorDestinationPolicy('C:\site\content')
+            ->destination(self::manifest(), LockFile::empty(), 'C:\site');
+
+        self::assertSame('content/extensions/processors/acme/toc', $destination);
+    }
+
+    public function testVendorMayEqualPackageName(): void
+    {
+        mkdir($this->root . '/content/extensions/processors/acme/toc', 0o755, true);
+        $manifest = new ManifestParser()->parse(str_replace('acme/toc', 'acme/acme', Fixture::manifest()));
+        $destination = new ProcessorDestinationPolicy()->destination($manifest, LockFile::empty(), $this->root);
+
+        self::assertSame('content/extensions/processors/acme/acme', $destination);
+    }
+
     public function testHasNoLocalNameAndNoActivation(): void
     {
         $policy = new ProcessorDestinationPolicy();

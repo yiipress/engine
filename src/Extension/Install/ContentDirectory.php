@@ -34,9 +34,10 @@ final class ContentDirectory
         string $outsideReason,
         string $solution,
     ): string {
-        $dir = rtrim($contentDir, '/');
-        if (str_starts_with($dir, '/')) {
-            $root = rtrim($projectRoot, '/') . '/';
+        $dir = str_replace('\\', '/', $contentDir);
+        if (str_starts_with($dir, '/') || preg_match('~^[A-Za-z]:/~', $dir) === 1) {
+            $dir = rtrim($dir, '/');
+            $root = rtrim(str_replace('\\', '/', $projectRoot), '/') . '/';
             if ($dir . '/' === $root) {
                 return '';
             }

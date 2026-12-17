@@ -73,7 +73,7 @@ final readonly class StatePaths
                 is_link($path)
                 || $root === false
                 || $resolved === false
-                || !str_starts_with($resolved, $root . '/')
+                || !str_starts_with($resolved, rtrim($root, DIRECTORY_SEPARATOR) . DIRECTORY_SEPARATOR)
             ) {
                 throw new InstallException(
                     'filesystem_failed',

@@ -49,6 +49,19 @@ final class ProjectProcessorFilesTest extends TestCase
         ], ProjectProcessorFiles::collect($this->content, new ProcessorConfig()));
     }
 
+    public function testDiscoveredLinkTracksItsPackageAndTheLink(): void
+    {
+        $link = $this->content . '/processors/toc.php';
+        $package = $this->content . '/extensions/processors/acme/toc';
+        symlink($package . '/toc.php', $link);
+
+        $files = ProjectProcessorFiles::collect($this->content, new ProcessorConfig());
+
+        self::assertContains($link, $files);
+        self::assertContains($package . '/lib/words.txt', $files);
+        self::assertNotContains($this->content . '/extensions/processors/acme/other/x.php', $files);
+    }
+
     public function testConfiguredPackageEntryPointTracksEveryFileOfItsPackage(): void
     {
         $config = new ProcessorConfig(

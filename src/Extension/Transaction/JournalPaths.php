@@ -80,6 +80,6 @@ final class JournalPaths
         }
         $resolved = realpath($parent);
 
-        return $resolved !== false && ($resolved === $root || str_starts_with($resolved, $root . '/'));
+        return $resolved !== false && ($resolved === $root || str_starts_with($resolved, rtrim($root, DIRECTORY_SEPARATOR) . DIRECTORY_SEPARATOR));
     }
 }

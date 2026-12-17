@@ -79,7 +79,7 @@ final class ContentAssetCopier
                 continue;
             }
 
-            $relativePath = substr($item->getPathname(), strlen($contentDir) + 1);
+            $relativePath = str_replace(DIRECTORY_SEPARATOR, '/', substr($item->getPathname(), strlen($contentDir) + 1));
 
             if (str_starts_with($relativePath, 'authors/') || str_starts_with($relativePath, self::EXTENSIONS_DIR)) {
                 continue;

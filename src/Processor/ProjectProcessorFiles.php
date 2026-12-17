@@ -45,31 +45,39 @@ final class ProjectProcessorFiles
             }
         }
 
-        $paths = [
+        $configured = [
             ...$config->contentBeforeMarkdown,
             ...$config->contentAfterMarkdown,
             ...$config->feedBeforeMarkdown,
             ...$config->feedAfterMarkdown,
         ];
-        if ($paths !== []) {
+        if ($files !== [] || $configured !== []) {
             $realContentDir = realpath($contentDir);
-            $packages = $realContentDir === false
-                ? null
-                : '~^' . preg_quote($realContentDir . '/' . self::PACKAGES_DIR . '/', '~') . '[^/]+/[^/]+/~';
+            $packages = null;
+            if ($realContentDir !== false) {
+                $base = str_replace(DIRECTORY_SEPARATOR, '/', $realContentDir) . '/' . self::PACKAGES_DIR . '/';
+                $packages = '~^' . preg_quote($base, '~') . '[^/]+/[^/]+/~';
+            }
             $tracked = [];
+            $paths = $files;
+            foreach ($configured as $path) {
+                $paths[] = str_starts_with($path, '/') || preg_match('~^[A-Za-z]:[/\\\\]~', $path) === 1
+                    ? $path
+                    : $contentDir . '/' . $path;
+            }
             foreach ($paths as $path) {
-                $realPath = realpath(str_starts_with($path, '/') ? $path : $contentDir . '/' . $path);
+                $realPath = realpath($path);
                 if ($realPath === false || !is_file($realPath)) {
                     continue;
                 }
                 $files[] = $realPath;
                 if (
                     $packages !== null
-                    && preg_match($packages, $realPath, $match) === 1
+                    && preg_match($packages, str_replace(DIRECTORY_SEPARATOR, '/', $realPath), $match) === 1
                     && !isset($tracked[$match[0]])
                 ) {
                     $tracked[$match[0]] = true;
-                    $files = [...$files, ...self::packageFiles($match[0])];
+                    $files = [...$files, ...self::packageFiles(str_replace('/', DIRECTORY_SEPARATOR, $match[0]))];
                 }
             }
         }

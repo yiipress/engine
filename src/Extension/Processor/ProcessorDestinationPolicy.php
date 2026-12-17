@@ -51,13 +51,13 @@ final readonly class ProcessorDestinationPolicy implements DestinationPolicyInte
         ) . self::PROCESSORS_DIR;
 
         $path = $base;
-        foreach ([$manifest->id->vendor, $manifest->id->name] as $segment) {
+        foreach ([$manifest->id->vendor, $manifest->id->name] as $index => $segment) {
             $existing = self::entry($projectRoot . '/' . $path, $segment);
             if ($existing === null) {
                 break;
             }
             $path .= '/' . $existing;
-            if ($segment === $manifest->id->name) {
+            if ($index === 1) {
                 throw new InstallException('destination_exists', sprintf(
                     '"%s" already exists; nothing was installed. Rename or remove it first.',
                     $path,
