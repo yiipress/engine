@@ -143,6 +143,10 @@ for command in php composer tar curl rustup cargo make; do
     require_command "$command"
 done
 
+if ! command -v wrappe >/dev/null 2>&1; then
+    invoke cargo install --locked --version 1.0.4 wrappe
+fi
+
 mkdir -p "$DIST_PATH" "$WORK_PATH"
 rm -f "${DIST_PATH}/yiipress.phar"
 
@@ -212,6 +216,8 @@ invoke cargo build --release --target "$CARGO_BUILD_TARGET"
 popd >/dev/null
 
 invoke php "${ROOT}/build/static-php/pin-dependencies.php"
+# All extensions are linked into the executable, so unused code can be discarded.
+export SPC_CMD_VAR_PHP_MAKE_EXTRA_LDFLAGS="-Wl,-dead_strip"
 mkdir -p buildroot/bin
 ln -sf "$(command -v pkg-config)" buildroot/bin/pkg-config
 invoke php bin/spc doctor --auto-fix
@@ -223,5 +229,13 @@ fi
 invoke php bin/spc micro:combine "$PHAR_PATH" -O "$BIN_PATH"
 popd >/dev/null
 
+chmod +x "$BIN_PATH"
+PACK_PATH="${WORK_PATH}/wrappe-input"
+PACKED_PATH="${WORK_PATH}/yiipress-packed"
+rm -rf "$PACK_PATH" "$PACKED_PATH"
+mkdir -p "$PACK_PATH"
+cp "$BIN_PATH" "$PACK_PATH/yiipress"
+invoke wrappe --compression 16 "$PACK_PATH" yiipress "$PACKED_PATH"
+mv "$PACKED_PATH" "$BIN_PATH"
 chmod +x "$BIN_PATH"
 printf 'Built %s\n' "$BIN_PATH"

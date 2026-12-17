@@ -264,7 +264,8 @@ final class ConfigurationPackagingTest extends TestCase
         self::assertStringContainsString('aarch64-apple-darwin', $script);
         self::assertStringContainsString('x86_64-apple-darwin', $script);
         self::assertStringContainsString('micro:combine', $script);
-        self::assertStringNotContainsString('wrappe', $script);
+        self::assertStringContainsString('wrappe --compression 16', $script);
+        self::assertStringContainsString('-Wl,-dead_strip', $script);
         self::assertStringContainsString('APP_PATH="${WORK_PATH}/app"', $script);
         self::assertStringContainsString('pushd "$APP_PATH"', $script);
         self::assertStringContainsString('require_command "$command"', $script);
@@ -726,7 +727,9 @@ final class ConfigurationPackagingTest extends TestCase
             self::assertStringContainsString('build:php-micro', $script);
             self::assertStringContainsString('--dl-with-php=', $script);
             self::assertStringContainsString('--disable-opcache-jit', $script);
-            self::assertStringNotContainsString('--with-upx-pack', $script);
+            if ($path !== 'build/package-macos.sh') {
+                self::assertStringContainsString('--with-upx-pack', $script);
+            }
             self::assertStringNotContainsString('-Os', $script);
             self::assertStringContainsString('micro:combine', $script);
             self::assertStringNotContainsString('--without-suggestions', $script);
@@ -894,6 +897,18 @@ PHP;
         self::assertStringNotContainsString('yiipress/highlighter /opt/yiipress-highlighter dev-master', $dockerfile);
         self::assertStringContainsString('--mount=type=cache,target=/root/.cargo/git', $dockerfile);
         self::assertStringContainsString('--mount=type=cache,target=/root/.cargo/registry', $dockerfile);
+    }
+
+    #[Test]
+    public function staticLinuxBuildOmitsDynamicExports(): void
+    {
+        $directory = dirname(__DIR__, 3) . '/build/static-php/';
+        $registry = yaml_parse(file_get_contents($directory . 'spc.registry.yml'));
+        $source = file_get_contents($directory . $registry['package']['classes']['YiiPress\\StaticBuild\\Micro']);
+        self::assertIsString($source);
+        self::assertStringContainsString("'buildconfForUnix'], 'php-micro'", $source);
+        self::assertStringContainsString("PHP_OS_FAMILY !== 'Linux'", $source);
+        self::assertStringContainsString("/sapi/micro/config.m4', ' -export-dynamic ', ' '", $source);
     }
 
     #[Test]

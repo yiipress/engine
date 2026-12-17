@@ -75,8 +75,9 @@ All three platforms use StaticPHP 3.0.1, pinned to the same commit. The packagin
 run `spc build:php-micro` with PHP 8.5 and combine the result with the YiiPress PHAR.
 StaticPHP downloads the dependencies for this target. Standalone builds keep OPcache
 and omit its JIT compiler. Linux and macOS use StaticPHP's default `-O3` optimization.
-The executable runs directly without unpacking the PHP runtime at startup. The embedded
-PHAR still uses gzip compression.
+Because all extensions are static, the Linux micro build skips dynamic symbol exports
+and the macOS linker discards unused code. Linux and Windows use UPX to compress the
+runtime. macOS packages the combined executable with Wrappe.
 The macOS and Windows build directories include the toolchain revision so a previous
 checkout cannot silently override an upgrade.
 
@@ -84,7 +85,7 @@ checkout cannot silently override an upgrade.
 static extensions. Their package classes prepare the Composer sources before PHP runs
 `buildconf`. The Unix build links the highlighter's Rust archive through `SPC_EXTRA_LIBS`.
 `build/static-php/pin-dependencies.php` sets direct archive URLs for selected libraries
-to reduce GitHub API requests. Update these pins when upgrading the toolchain.
+and UPX to reduce GitHub API requests. Update these pins when upgrading the toolchain.
 
 ## Dockerfiles
 

@@ -18,3 +18,14 @@ foreach ([
     $config[$name]['artifact']['source'] = ['type' => 'url', 'url' => $url];
     file_put_contents($path, Yaml::dump($config, 10));
 }
+
+$path = 'config/pkg/tool/upx.yml';
+$config = Yaml::parseFile($path);
+foreach (['linux-x86_64' => 'amd64_linux.tar.xz', 'windows-x86_64' => 'win64.zip'] as $platform => $archive) {
+    $config['upx']['artifact']['binary'][$platform] = [
+        'type' => 'url',
+        'url' => "https://github.com/upx/upx/releases/download/v5.3.1/upx-5.3.1-$archive",
+        'extract' => $config['upx']['artifact']['binary'][$platform]['extract'],
+    ];
+}
+file_put_contents($path, Yaml::dump($config, 10));

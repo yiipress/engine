@@ -200,7 +200,7 @@ RUN --mount=type=cache,target=/root/.cargo/git \
     --mount=type=cache,target=/opt/yiipress-highlighter/target \
     --mount=type=cache,target=/static-php/downloads,sharing=locked \
     (HIGHLIGHTER_VERSION="$(php -r '$package = "yiipress/highlighter"; $data = json_decode(file_get_contents("/tmp/static-yiipress-highlighter.json"), true, 512, JSON_THROW_ON_ERROR); foreach ($data["packages"][$package] as $release) { $version = $release["version"]; if (!preg_match("/(?:^dev-|dev$|alpha|beta|RC)/i", $version)) { echo $version; exit(0); } } exit(1);')" \
-        bin/spc build:php-micro "${STATIC_PHP_EXTENSIONS}" --dl-with-php="${PHP_VERSION}" --disable-opcache-jit --with-micro-fake-cli \
+        bin/spc build:php-micro "${STATIC_PHP_EXTENSIONS}" --dl-with-php="${PHP_VERSION}" --disable-opcache-jit --with-micro-fake-cli --with-upx-pack \
         || (tail -n 200 log/spc.shell.log; exit 1))
 COPY --from=phar-builder /app/dist/yiipress.phar /artifacts/yiipress.phar
 RUN bin/spc micro:combine /artifacts/yiipress.phar -O /artifacts/yiipress \

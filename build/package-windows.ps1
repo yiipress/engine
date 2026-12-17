@@ -218,7 +218,8 @@ try {
             "build:php-micro",
             $StaticPhpExtensions,
             "--dl-with-php=${PhpVersion}",
-            "--disable-opcache-jit"
+            "--disable-opcache-jit",
+            "--with-upx-pack"
         )
     } catch {
         Write-LogTail (Join-Path $staticPhpPath "log/spc.output.log")
