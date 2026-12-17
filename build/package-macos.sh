@@ -4,7 +4,7 @@ set -euo pipefail
 
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 PHP_VERSION="${PHP_VERSION:-8.5}"
-STATIC_PHP_CLI_REF="${STATIC_PHP_CLI_REF:-5b5861c366a0d94bc84002db7b3f46144b388fbb}"
+STATIC_PHP_CLI_REF="${STATIC_PHP_CLI_REF:-513f8928468453cca8231cc4d304656deee1724b}"
 STATIC_PHP_EXTENSIONS="${STATIC_PHP_EXTENSIONS:-ctype,filter,highlighter,mdparser,mbstring,opcache,pcntl,phar,xmlwriter,yaml}"
 
 detect_arch() {
@@ -69,7 +69,7 @@ esac
 DIST_PATH="${ROOT}/${DIST_DIR}"
 WORK_PATH="${ROOT}/runtime/package-macos"
 APP_PATH="${WORK_PATH}/app"
-STATIC_PHP_PATH="${WORK_PATH}/static-php-cli"
+STATIC_PHP_PATH="${WORK_PATH}/static-php-cli/${STATIC_PHP_CLI_REF}"
 MDPARSER_PATH="${WORK_PATH}/mdparser"
 HIGHLIGHTER_PATH="${WORK_PATH}/yiipress-highlighter"
 PHAR_PATH="${WORK_PATH}/yiipress.phar"
@@ -208,24 +208,18 @@ export CARGO_BUILD_TARGET
 export HIGHLIGHTER_SOURCE="$HIGHLIGHTER_PATH"
 export MDPARSER_SOURCE="$MDPARSER_PATH"
 export HIGHLIGHTER_VERSION="$(packagist_latest_stable_version yiipress/highlighter)"
-export YIIPRESS_STATIC_INCLUDE_PROCESS_EXTENSIONS=1
+export SPC_REGISTRIES="${ROOT}/build/static-php/spc.registry.yml"
 
 pushd "$HIGHLIGHTER_PATH" >/dev/null
 invoke rustup target add "$CARGO_BUILD_TARGET"
 invoke cargo build --release --target "$CARGO_BUILD_TARGET"
 popd >/dev/null
 
-invoke php "${ROOT}/build/static-php/patch-extension-config.php" config/ext.json
-invoke php "${ROOT}/build/static-php/patch-source-config.php" config/source.json config/lib.json
-invoke php bin/spc download \
-    --for-extensions="${STATIC_PHP_EXTENSIONS}" \
-    --with-php="${PHP_VERSION}" \
-    --without-suggestions
+invoke php "${ROOT}/build/static-php/pin-dependencies.php"
+mkdir -p buildroot/bin
+ln -sf "$(command -v pkg-config)" buildroot/bin/pkg-config
 invoke php bin/spc doctor --auto-fix
-if ! invoke php bin/spc build \
-    "$STATIC_PHP_EXTENSIONS" \
-    --build-micro \
-    -P "${ROOT}/build/static-php/register-yiipress-highlighter.php"; then
+if ! invoke php bin/spc build:php-micro "$STATIC_PHP_EXTENSIONS" --dl-with-php="${PHP_VERSION}"; then
     write_log_tail "${STATIC_PHP_PATH}/log/spc.output.log"
     write_log_tail "${STATIC_PHP_PATH}/log/spc.shell.log"
     exit 1

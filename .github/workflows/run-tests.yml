@@ -134,7 +134,7 @@ jobs:
             ~\.cargo\registry
             runtime\package-windows\app\vendor
             runtime\package-windows\static-php-cli
-          key: tests-windows-package-${{ runner.os }}-${{ hashFiles('composer.lock', 'build/package-windows.ps1') }}
+          key: tests-windows-package-${{ runner.os }}-${{ hashFiles('composer.lock', 'build/package-windows.ps1', 'build/static-php/*') }}
           restore-keys: |
             tests-windows-package-${{ runner.os }}-
 
@@ -238,7 +238,7 @@ jobs:
 
       - name: Install macOS package dependencies
         run: |
-          brew install autoconf automake bison re2c pkgconf
+          brew install autoconf automake bison re2c pkgconf gperf
           echo "$(brew --prefix bison)/bin" >> "$GITHUB_PATH"
 
       - name: Cache macOS package dependencies
@@ -250,7 +250,7 @@ jobs:
             ~/.cargo/registry
             runtime/package-macos/app/vendor
             runtime/package-macos/static-php-cli
-          key: tests-macos-package-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('composer.lock', 'build/package-macos.sh', 'build/static-php/*.php') }}
+          key: tests-macos-package-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('composer.lock', 'build/package-macos.sh', 'build/static-php/*') }}
           restore-keys: |
             tests-macos-package-${{ runner.os }}-${{ runner.arch }}-
 

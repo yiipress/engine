@@ -69,6 +69,20 @@ make package-distroless-push
 - `make package-distroless` builds a local `${IMAGE}-static:${IMAGE_TAG}` image from the `distroless` Docker target. The image copies only the static `yiipress` binary into a distroless base and runs it as the entrypoint.
 - `make package-distroless-push` builds and pushes the same image.
 
+## Static PHP toolchain
+
+All three platforms use StaticPHP 3.0.1, pinned to the same commit. The packaging scripts
+run `spc build:php-micro` with PHP 8.5 and combine the result with the YiiPress PHAR.
+StaticPHP downloads the dependencies for this target and installs UPX for Linux and Windows.
+The macOS and Windows build directories include the toolchain revision so a previous
+checkout cannot silently override an upgrade.
+
+`build/static-php/spc.registry.yml` registers the highlighter and Markdown parser as
+static extensions. Their package classes prepare the Composer sources before PHP runs
+`buildconf`. The Unix build links the highlighter's Rust archive through `SPC_EXTRA_LIBS`.
+`build/static-php/pin-dependencies.php` sets direct archive URLs for selected libraries
+and UPX to reduce GitHub API requests. Update these pins when upgrading the toolchain.
+
 ## Dockerfiles
 
 `docker/Dockerfile` is the source build Dockerfile. It contains development and production image targets, PHAR packaging targets, and the expensive static-php-cli Linux binary build targets used by `make package*` and CI packaging jobs.

@@ -86,14 +86,8 @@ final class ConfigurationPackagingTest extends TestCase
     {
         $root = dirname(__DIR__, 3);
         $dockerfile = file_get_contents($root . '/docker/Dockerfile');
-        $registrationPatch = file_get_contents($root . '/build/static-php/register-yiipress-highlighter.php');
-
         self::assertIsString($dockerfile);
-        self::assertIsString($registrationPatch);
         self::assertStringNotContainsString('sockets', $dockerfile);
-        self::assertStringNotContainsString('php_sockets', $registrationPatch);
-        self::assertStringNotContainsString('sockets_module_entry', $registrationPatch);
-        self::assertStringContainsString("DIRECTORY_SEPARATOR === '\\\\'", $registrationPatch);
     }
 
     #[Test]
@@ -718,77 +712,21 @@ final class ConfigurationPackagingTest extends TestCase
     }
 
     #[Test]
-    public function staticBinaryBuildTrimsUnusedServerSource(): void
+    public function staticBuildsUseTheSameMicroTargetAndRegistry(): void
     {
         $root = dirname(__DIR__, 3);
-        $workingDirectory = sys_get_temp_dir() . '/yiipress-source-config-' . uniqid();
-        mkdir($workingDirectory);
-
-        $unusedServerSource = 'fr' . 'an' . 'ken' . 'php';
-        $sourceConfig = $workingDirectory . '/source.json';
-        $libraryConfig = $workingDirectory . '/lib.json';
-
-        try {
-            file_put_contents(
-                $sourceConfig,
-                json_encode(
-                    [
-                        $unusedServerSource => ['type' => 'url'],
-                        'curl' => ['repo' => 'curl/curl', 'match' => '^curl-(.*)$', 'prefer-stable' => true, 'alt' => []],
-                        'icu' => ['repo' => 'unicode-org/icu', 'match' => '^release-(.*)$', 'prefer-stable' => true, 'alt' => []],
-                        'libyaml' => ['repo' => 'yaml/libyaml', 'match' => '^(.*)$', 'prefer-stable' => true, 'alt' => []],
-                        'zlib' => ['repo' => 'madler/zlib', 'match' => '^(.*)$', 'prefer-stable' => true, 'alt' => []],
-                    ],
-                    JSON_THROW_ON_ERROR,
-                ),
-            );
-            file_put_contents(
-                $libraryConfig,
-                json_encode(
-                    [
-                        'php' => [
-                            'lib-depends' => ['lib-base', 'micro', $unusedServerSource],
-                            'lib-depends-macos' => ['lib-base', 'micro', 'libxml2', $unusedServerSource],
-                        ],
-                        'micro' => ['type' => 'target'],
-                        $unusedServerSource => ['source' => $unusedServerSource, 'type' => 'target'],
-                    ],
-                    JSON_THROW_ON_ERROR,
-                ),
-            );
-
-            /** @var list<string> $output */
-            $output = [];
-            $exitCode = 1;
-            exec(
-                escapeshellarg(PHP_BINARY) . ' '
-                . escapeshellarg($root . '/build/static-php/patch-source-config.php') . ' '
-                . escapeshellarg($sourceConfig) . ' '
-                . escapeshellarg($libraryConfig),
-                $output,
-                $exitCode,
-            );
-            $sources = json_decode((string) file_get_contents($sourceConfig), true, flags: JSON_THROW_ON_ERROR);
-            $libraries = json_decode((string) file_get_contents($libraryConfig), true, flags: JSON_THROW_ON_ERROR);
-            self::assertIsArray($sources);
-            self::assertIsArray($libraries);
-            self::assertIsArray($libraries['php']);
-            self::assertIsArray($libraries['php']['lib-depends']);
-            self::assertIsArray($libraries['php']['lib-depends-macos']);
-
-            self::assertSame(0, $exitCode);
-            self::assertArrayNotHasKey($unusedServerSource, $sources);
-            self::assertArrayNotHasKey($unusedServerSource, $libraries);
-            self::assertNotContains($unusedServerSource, $libraries['php']['lib-depends']);
-            self::assertNotContains($unusedServerSource, $libraries['php']['lib-depends-macos']);
-        } finally {
-            if (is_file($sourceConfig)) {
-                unlink($sourceConfig);
-            }
-            if (is_file($libraryConfig)) {
-                unlink($libraryConfig);
-            }
-            rmdir($workingDirectory);
+        foreach (['docker/Dockerfile', 'build/package-macos.sh', 'build/package-windows.ps1'] as $path) {
+            $script = file_get_contents($root . '/' . $path);
+            self::assertIsString($script);
+            self::assertStringContainsString('513f8928468453cca8231cc4d304656deee1724b', $script);
+            self::assertStringContainsString('SPC_REGISTRIES', $script);
+            self::assertStringContainsString('spc.registry.yml', $script);
+            self::assertStringContainsString('pin-dependencies.php', $script);
+            self::assertStringContainsString('build:php-micro', $script);
+            self::assertStringContainsString('--dl-with-php=', $script);
+            self::assertStringContainsString('micro:combine', $script);
+            self::assertStringNotContainsString('--without-suggestions', $script);
+            self::assertStringNotContainsString('install-pkg', $script);
         }
     }
 
@@ -955,29 +893,24 @@ PHP;
     }
 
     #[Test]
-    public function customStaticExtensionsAreAvailableForWindowsBuilds(): void
+    public function staticRegistryDeclaresBothExtensionsForUnixAndWindows(): void
     {
-        $extensionConfigPatch = file_get_contents(dirname(__DIR__, 3) . '/build/static-php/patch-extension-config.php');
-        $registrationPatch = file_get_contents(dirname(__DIR__, 3) . '/build/static-php/register-yiipress-highlighter.php');
-        self::assertIsString($extensionConfigPatch);
-        self::assertIsString($registrationPatch);
-
-        self::assertStringContainsString("'highlighter'", $extensionConfigPatch);
-        self::assertStringContainsString("'mdparser'", $extensionConfigPatch);
-        self::assertStringNotContainsString("'unix-only' => true", $extensionConfigPatch);
-        self::assertStringContainsString("patch_point() !== 'after-exts-extract'", $registrationPatch);
-        self::assertStringContainsString('ARG_ENABLE("highlighter"', $registrationPatch);
-        self::assertStringContainsString('MDPARSER_SOURCE is required.', $registrationPatch);
-        self::assertStringContainsString('/php-src/ext/mdparser/config.w32', $registrationPatch);
-        self::assertStringContainsString('EXTENSION("highlighter", "highlighter.c", false);', $registrationPatch);
-        self::assertStringContainsString('$highlighterWindowsConfigReplacementCount !== 1', $registrationPatch);
-        self::assertStringContainsString(
-            'str_contains($highlighterWindowsConfigContents, \'EXTENSION("highlighter", "highlighter.c", false);\')',
-            $registrationPatch,
-        );
-        self::assertStringContainsString('EXTENSION("mdparser", wrapper_sources, false);', $registrationPatch);
-        self::assertStringContainsString('mdparser config.w32 was not found.', $registrationPatch);
-        self::assertStringContainsString('phpext_mdparser_ptr', $registrationPatch);
+        $directory = dirname(__DIR__, 3) . '/build/static-php/';
+        $registry = yaml_parse(file_get_contents($directory . 'spc.registry.yml'));
+        $extensions = yaml_parse(file_get_contents($directory . $registry['package']['config'][0]));
+        foreach (['Highlighter', 'MdParser'] as $class) {
+            $name = strtolower($class);
+            self::assertSame('php-extension', $extensions["ext-$name"]['type']);
+            $path = $registry['package']['classes']['YiiPress\\StaticBuild\\' . $class];
+            $source = file_get_contents($directory . $path);
+            self::assertIsString($source);
+            self::assertStringContainsString("#[Extension('$name')]", $source);
+            self::assertStringContainsString("class $class extends PhpExtensionPackage", $source);
+            self::assertStringContainsString("'buildconfForUnix'], 'ext-$name'", $source);
+            self::assertStringContainsString("'buildconfForWindows'], 'ext-$name'", $source);
+            self::assertStringContainsString("/php-src/ext/$name", $source);
+            self::assertStringContainsString(strtoupper($name) . '_SOURCE', $source);
+        }
     }
 
     #[Test]
