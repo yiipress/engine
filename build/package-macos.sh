@@ -74,6 +74,7 @@ MDPARSER_PATH="${WORK_PATH}/mdparser"
 HIGHLIGHTER_PATH="${WORK_PATH}/yiipress-highlighter"
 PHAR_PATH="${WORK_PATH}/yiipress.phar"
 BIN_PATH="${DIST_PATH}/yiipress"
+CHECK_PATH="${WORK_PATH}/check-extensions"
 
 invoke() {
     "$@"
@@ -156,6 +157,7 @@ for directory in config src themes; do
 done
 mkdir -p "${APP_PATH}/build"
 cp "${ROOT}/build/package-phar.php" "${APP_PATH}/build/package-phar.php"
+cp "${ROOT}/build/ApplicationInfoStamper.php" "${APP_PATH}/build/ApplicationInfoStamper.php"
 cp "${ROOT}/build/PharArchiveFilter.php" "${APP_PATH}/build/PharArchiveFilter.php"
 cp "${ROOT}/build/PharArchiveValidator.php" "${APP_PATH}/build/PharArchiveValidator.php"
 cp "${ROOT}/build/PhpDocStripper.php" "${APP_PATH}/build/PhpDocStripper.php"
@@ -227,7 +229,11 @@ if ! invoke php bin/spc build:php-micro "$STATIC_PHP_EXTENSIONS" --dl-with-php="
     exit 1
 fi
 invoke php bin/spc micro:combine "$PHAR_PATH" -O "$BIN_PATH"
+invoke php bin/spc micro:combine "${ROOT}/build/static-php/check-extensions.php" -O "$CHECK_PATH"
 popd >/dev/null
+
+chmod +x "$CHECK_PATH"
+invoke "$CHECK_PATH" zlib,hash,json,filter
 
 chmod +x "$BIN_PATH"
 PACK_PATH="${WORK_PATH}/wrappe-input"
