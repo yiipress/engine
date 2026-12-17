@@ -204,6 +204,8 @@ try {
 
     Invoke-NativeCommand "php" @((Join-Path $root "build/static-php/pin-dependencies.php"))
     Invoke-NativeCommand "php" @("bin/spc", "doctor", "--auto-fix")
+    # Keep MSVC's link.exe ahead of MSYS2's link.exe when StaticPHP initializes PATH.
+    $env:PATH += ";$staticPhpPath\pkgroot\x86_64-windows\msys2-build-essentials\msys64\usr\bin"
     $buildrootLibraryPath = Join-Path $staticPhpPath "buildroot/lib"
     New-Item -ItemType Directory -Force -Path $buildrootLibraryPath | Out-Null
     Copy-Item `
