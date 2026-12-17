@@ -69,7 +69,7 @@ esac
 DIST_PATH="${ROOT}/${DIST_DIR}"
 WORK_PATH="${ROOT}/runtime/package-macos"
 APP_PATH="${WORK_PATH}/app"
-STATIC_PHP_PATH="${WORK_PATH}/static-php-cli/${STATIC_PHP_CLI_REF}-release"
+STATIC_PHP_PATH="${WORK_PATH}/static-php-v3/${STATIC_PHP_CLI_REF}"
 MDPARSER_PATH="${WORK_PATH}/mdparser"
 HIGHLIGHTER_PATH="${WORK_PATH}/yiipress-highlighter"
 PHAR_PATH="${WORK_PATH}/yiipress.phar"

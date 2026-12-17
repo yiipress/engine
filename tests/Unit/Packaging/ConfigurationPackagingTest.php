@@ -221,6 +221,7 @@ final class ConfigurationPackagingTest extends TestCase
         self::assertStringContainsString('build/package-phar.php', $script);
         self::assertStringContainsString('yiipress.exe', $script);
         self::assertStringContainsString('x86_64-pc-windows-msvc', $script);
+        self::assertStringContainsString('static-php-v3/', $script);
         self::assertStringContainsString('micro:combine', $script);
         self::assertStringContainsString('$appPath = Join-Path $workPath "app"', $script);
         self::assertStringContainsString('Push-Location $appPath', $script);
@@ -259,6 +260,7 @@ final class ConfigurationPackagingTest extends TestCase
 
         self::assertStringContainsString('build/package-phar.php', $script);
         self::assertStringContainsString('BIN_PATH="${DIST_PATH}/yiipress"', $script);
+        self::assertStringContainsString('static-php-v3/', $script);
         self::assertStringContainsString('HOST_ARCH="$(detect_arch)"', $script);
         self::assertStringContainsString('package-macos does not support cross-compilation', $script);
         self::assertStringContainsString('aarch64-apple-darwin', $script);
@@ -391,7 +393,7 @@ final class ConfigurationPackagingTest extends TestCase
         self::assertActionIsPinned($workflow, 'dtolnay/rust-toolchain');
         self::assertActionIsPinned($workflow, 'ilammy/msvc-dev-cmd');
         self::assertActionIsPinned($workflow, 'actions/cache');
-        self::assertStringContainsString('runtime\package-windows\static-php-cli', $workflow);
+        self::assertStringContainsString('runtime\package-windows\static-php-v3', $workflow);
         self::assertStringContainsString('build/package-windows.ps1 -DistDir dist/windows-amd64', $workflow);
         self::assertStringContainsString('Resolve-Path "dist/windows-amd64/yiipress.exe"', $workflow);
         self::assertStringContainsString('Invoke-YiiPress "init:content"', $workflow);
@@ -406,7 +408,7 @@ final class ConfigurationPackagingTest extends TestCase
         self::assertStringContainsString('name: macOS binary tests', $workflow);
         self::assertStringContainsString('runs-on: macos-15', $workflow);
         self::assertStringContainsString('targets: aarch64-apple-darwin', $workflow);
-        self::assertStringContainsString('runtime/package-macos/static-php-cli', $workflow);
+        self::assertStringContainsString('runtime/package-macos/static-php-v3', $workflow);
         self::assertStringContainsString(
             'make package-macos PACKAGE_MACOS_ARCH=arm64 PACKAGE_MACOS_DIST=dist/macos-arm64',
             $workflow,
@@ -709,6 +711,16 @@ final class ConfigurationPackagingTest extends TestCase
         self::assertStringContainsString('informational: true', $codecov);
         self::assertStringContainsString('test-coverage-clover: ## Run tests with Clover coverage', $makefile);
         self::assertStringContainsString('--coverage-clover runtime/coverage/clover.xml', $makefile);
+    }
+
+    #[Test]
+    public function allMacosPackagingWorkflowsInstallGperf(): void
+    {
+        foreach (['package-static', 'run-tests', 'release'] as $name) {
+            $workflow = file_get_contents(dirname(__DIR__, 3) . "/.github/workflows/$name.yml");
+            self::assertIsString($workflow);
+            self::assertMatchesRegularExpression('/brew install .*\bgperf\b/', $workflow, $name);
+        }
     }
 
     #[Test]

@@ -63,7 +63,7 @@ make package-distroless-push
 ```
 
 - `make package-linux` is the explicit Linux static executable target. Set `PACKAGE_PLATFORM=linux/amd64` and `PACKAGE_LINUX_DIST=...` to override the defaults.
-- `make package-macos` builds the native macOS static executable into `dist/macos-<arch>/yiipress` with the shell packaging script. It is intended for macOS hosts with PHP, Composer, Rust, and the Xcode command-line build toolchain available. `PACKAGE_MACOS_ARCH` must match the host architecture (`arm64` or `amd64`); set `PACKAGE_MACOS_DIST=...` to override the output directory. The intermediate PHAR used by `static-php-cli` is kept under `runtime/package-macos/` and is not part of the macOS artifact.
+- `make package-macos` builds the native macOS static executable into `dist/macos-<arch>/yiipress` with the shell packaging script. It is intended for macOS hosts with PHP, Composer, Rust, gperf, and the Xcode command-line build toolchain available. `PACKAGE_MACOS_ARCH` must match the host architecture (`arm64` or `amd64`); set `PACKAGE_MACOS_DIST=...` to override the output directory. The intermediate PHAR used by `static-php-cli` is kept under `runtime/package-macos/` and is not part of the macOS artifact.
 - `make package-windows` builds only `dist/windows-amd64/yiipress.exe` with the PowerShell packaging script. It is intended for Windows hosts with PowerShell 7 (`pwsh`), PHP, Composer, Rust, and the Visual Studio C++ toolchain available. The intermediate PHAR used by `static-php-cli` is kept under `runtime/package-windows/` and is not part of the Windows artifact.
 - `make package-phar` builds `dist/phar/yiipress.phar` separately for environments that already have PHP 8.5 and required extensions. Set `PACKAGE_PHAR_DIST=...` to override the output directory.
 - `make package-distroless` builds a local `${IMAGE}-static:${IMAGE_TAG}` image from the `distroless` Docker target. The image copies only the static `yiipress` binary into a distroless base and runs it as the entrypoint.
@@ -94,8 +94,9 @@ and omit its JIT compiler. Linux and macOS use StaticPHP's default `-O3` optimiz
 Because all extensions are static, the Linux micro build skips dynamic symbol exports
 and the macOS linker discards unused code. Linux and Windows use UPX to compress the
 runtime. macOS packages the combined executable with Wrappe.
-The macOS and Windows build directories include the toolchain revision so a previous
-checkout cannot silently override an upgrade.
+macOS and Windows store each toolchain revision under `static-php-v3/`, separate from
+the `static-php-cli/` checkout used by older versions. This keeps both checkouts usable
+when switching between branches.
 
 `build/static-php/spc.registry.yml` registers the highlighter and Markdown parser as
 static extensions. Their package classes prepare the Composer sources before PHP runs

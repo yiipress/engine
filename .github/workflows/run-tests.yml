@@ -133,7 +133,7 @@ jobs:
             ~\.cargo\git
             ~\.cargo\registry
             runtime\package-windows\app\vendor
-            runtime\package-windows\static-php-cli
+            runtime\package-windows\static-php-v3
           key: tests-windows-package-${{ runner.os }}-${{ hashFiles('composer.lock', 'build/package-windows.ps1', 'build/static-php/*') }}
           restore-keys: |
             tests-windows-package-${{ runner.os }}-
@@ -249,7 +249,7 @@ jobs:
             ~/.cargo/git
             ~/.cargo/registry
             runtime/package-macos/app/vendor
-            runtime/package-macos/static-php-cli
+            runtime/package-macos/static-php-v3
           key: tests-macos-package-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('composer.lock', 'build/package-macos.sh', 'build/static-php/*') }}
           restore-keys: |
             tests-macos-package-${{ runner.os }}-${{ runner.arch }}-
