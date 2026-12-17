@@ -34,15 +34,30 @@ final class CodeLineAnnotations
         $lines = explode("\n", $newline ? substr($source, 0, -1) : $source);
         $states = [];
         $focused = false;
+        $unescaped = false;
         foreach ($lines as $index => $line) {
-            if (preg_match('~(?:^|\h+)(?://|#)\h*\[!code (highlight|focus|\+\+|--)\]\h*$~D', $line, $match)) {
-                $lines[$index] = substr($line, 0, -strlen($match[0]));
-                $states[$index][] = self::MARKERS[$match[1]];
-                $focused = $focused || $match[1] === 'focus';
+            if (!preg_match(
+                '~(?:^|\h+)(?://|#)\h*(\\\\?)\[!code (highlight|focus|\+\+|--)\]\h*$~D',
+                $line,
+                $match,
+                PREG_OFFSET_CAPTURE,
+            )) {
+                continue;
             }
+            if ($match[1][0] !== '') {
+                // A backslash before the opening bracket quotes the marker, even inside multiline strings.
+                $lines[$index] = substr_replace($line, '', $match[1][1], 1);
+                $unescaped = true;
+                continue;
+            }
+
+            $marker = $match[2][0];
+            $lines[$index] = substr($line, 0, $match[0][1]);
+            $states[$index][] = self::MARKERS[$marker];
+            $focused = $focused || $marker === 'focus';
         }
 
-        if ($states === [] && $ranges === '') {
+        if ($states === [] && $ranges === '' && !$unescaped) {
             return null;
         }
 

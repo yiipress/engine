@@ -125,6 +125,25 @@ MD;
         );
     }
 
+    public function testEscapedMarkerSuffixesStayLiteralInNowdocs(): void
+    {
+        $markdown = <<<'MD'
+```php
+$text = <<<'TXT'
+hello // \[!code ++]
+# \[!code focus]
+TXT;
+```
+MD;
+        $html = new MarkdownRenderer()->render($markdown);
+        $result = new SyntaxHighlightProcessor(new Highlighter())->process($html, $this->createEntry());
+
+        assertStringNotContainsString('has-focused-lines', $result);
+        assertStringNotContainsString('code-line added', $result);
+        $code = html_entity_decode(strip_tags($result), ENT_QUOTES | ENT_HTML5, 'UTF-8');
+        assertStringContainsString("hello // [!code ++]\n# [!code focus]\nTXT;", $code);
+    }
+
     public function testKeepsLiteralMarkersAndScopesAnnotationsToTheirBlock(): void
     {
         $plain = '<pre><code class="language-php">echo "// [!code ++]";</code></pre>';

@@ -240,10 +240,14 @@ return $name; // [!code focus]
 ```
 ````
 
-End a line with a space and a `//` or `#` comment containing one marker. Use
+End a line with a space and a `//` or `#` suffix containing one marker. Use
 `[!code highlight]` to highlight a line, `[!code focus]` to dim the surrounding lines,
 and `[!code ++]` or `[!code --]` to show additions or removals. The copy button keeps
 both added and removed lines and omits the markers and diff signs.
+
+YiiPress recognizes these suffixes in any language, including inside multiline strings.
+To display and copy a literal suffix such as `hello // [!code ++]`, write `hello // \[!code ++]`.
+YiiPress removes the escape backslash and leaves the marker text intact.
 
 Custom themes can style `.code-line` with the `.highlighted`, `.focused`, `.added`,
 and `.removed` classes. A block with focused lines has `pre.has-focused-lines`.
