@@ -35,6 +35,28 @@ final class CurlHttpClientTest extends TestCase
         @unlink($this->destination);
     }
 
+    public function testRedirectIsCheckedBeforeSendingAnotherRequest(): void
+    {
+        $calls = 0;
+        $client = new CurlHttpClient(static function (array $command) use (&$calls): array {
+            self::assertSame(1, ++$calls);
+            self::assertNotContains('--location', $command);
+            self::assertContains('--globoff', $command);
+            $headers = $command[(int) array_search('--dump-header', $command, true) + 1];
+            file_put_contents($headers, "HTTP/2 302\r\nLocation: https://example.org/other\r\n\r\n");
+
+            return ['exitCode' => 0, 'stdout' => '302 https://api.github.com/x', 'stderr' => ''];
+        });
+
+        try {
+            $client->get('https://api.github.com/x', $this->destination, 100);
+            self::fail('Expected redirect refusal.');
+        } catch (\YiiPress\Extension\Install\InstallException $exception) {
+            self::assertSame('redirect_refused', $exception->errorCode);
+            self::assertSame(1, $calls);
+        }
+    }
+
     public function testCurlWritesIntoPrivateDirectoryAndResultIsMovedToDestination(): void
     {
         $seen = [];

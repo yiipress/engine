@@ -17,12 +17,9 @@ use function fwrite;
 use function hrtime;
 use function http_clear_last_response_headers;
 use function http_get_last_response_headers;
-use function in_array;
 use function intdiv;
-use function is_string;
 use function max;
 use function min;
-use function parse_url;
 use function preg_match;
 use function sprintf;
 use function str_starts_with;
@@ -38,7 +35,6 @@ use function unlink;
  */
 final readonly class StreamHttpClient implements HttpClientInterface
 {
-    private const array REDIRECT_STATUSES = [301, 302, 303, 307, 308];
     private const int CHUNK_BYTES = 65_536;
 
     /**
@@ -53,24 +49,12 @@ final readonly class StreamHttpClient implements HttpClientInterface
 
     public function get(string $url, string $destination, int $maxBytes): HttpResponse
     {
-        $current = $url;
         $deadline = hrtime(true) + (int) ($this->requestTimeout * 1e9);
-        for ($redirects = 0; ; $redirects++) {
-            $this->policy->check($current, $url);
-            $response = $this->request($current, $destination, $maxBytes, $deadline);
-            $location = $response->header('location');
-            if (!in_array($response->status, self::REDIRECT_STATUSES, true) || $location === null) {
-                return $response;
-            }
-            if ($redirects >= InstallLimits::REDIRECTS) {
-                throw new InstallException('redirect_refused', sprintf(
-                    'The download of %s was redirected more than %d times.',
-                    $url,
-                    InstallLimits::REDIRECTS,
-                ));
-            }
-            $current = $this->resolve($location, $current);
-        }
+
+        return $this->policy->follow(
+            $url,
+            fn(string $current): HttpResponse => $this->request($current, $destination, $maxBytes, $deadline),
+        );
     }
 
     private function request(string $url, string $destination, int $maxBytes, int $deadline): HttpResponse
@@ -221,20 +205,5 @@ final readonly class StreamHttpClient implements HttpClientInterface
         }
 
         return $block;
-    }
-
-    private function resolve(string $location, string $base): string
-    {
-        if (parse_url($location, PHP_URL_SCHEME) !== null) {
-            return $location;
-        }
-        $scheme = parse_url($base, PHP_URL_SCHEME);
-        $authority = parse_url($base, PHP_URL_HOST);
-        $port = parse_url($base, PHP_URL_PORT);
-        if (!is_string($scheme) || !is_string($authority) || !str_starts_with($location, '/')) {
-            return $location;
-        }
-
-        return $scheme . '://' . $authority . ($port === null ? '' : ':' . $port) . $location;
     }
 }

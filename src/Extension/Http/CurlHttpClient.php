@@ -17,6 +17,7 @@ use function copy;
 use function explode;
 use function file;
 use function filesize;
+use function hrtime;
 use function is_file;
 use function mb_strcut;
 use function mkdir;
@@ -58,7 +59,20 @@ final class CurlHttpClient implements HttpClientInterface
 
     public function get(string $url, string $destination, int $maxBytes): HttpResponse
     {
-        $this->policy->check($url, $url);
+        $deadline = hrtime(true) + InstallLimits::REQUEST_TIMEOUT_SECONDS * 1_000_000_000;
+
+        return $this->policy->follow(
+            $url,
+            fn(string $current): HttpResponse => $this->request($current, $destination, $maxBytes, $deadline),
+        );
+    }
+
+    private function request(string $url, string $destination, int $maxBytes, int $deadline): HttpResponse
+    {
+        $remaining = ($deadline - hrtime(true)) / 1_000_000_000;
+        if ($remaining <= 0) {
+            throw new InstallException('network_failed', sprintf('The download of %s timed out.', $url), ExitCode::UNAVAILABLE);
+        }
         $directory = self::privateDirectory();
         $bodyFile = $directory . '/body';
         $headerFile = $directory . '/headers';
@@ -68,12 +82,10 @@ final class CurlHttpClient implements HttpClientInterface
                 $this->binary,
                 '-q',
                 '--proto', $this->policy->curlProtocols(),
-                '--proto-redir', $this->policy->curlProtocols(),
-                '--location',
-                '--max-redirs', (string) InstallLimits::REDIRECTS,
+                '--globoff',
                 '--max-filesize', (string) $maxBytes,
                 '--connect-timeout', (string) InstallLimits::CONNECT_TIMEOUT_SECONDS,
-                '--max-time', (string) InstallLimits::REQUEST_TIMEOUT_SECONDS,
+                '--max-time', sprintf('%.3F', max(0.001, $remaining)),
                 '--user-agent', 'YiiPress',
                 '--silent',
                 '--show-error',
@@ -156,7 +168,7 @@ final class CurlHttpClient implements HttpClientInterface
     }
 
     /**
-     * Header lines of the final response; curl writes one block per redirect.
+     * Keep only the final response headers after any proxy or interim responses.
      *
      * @return list<string>
      */
