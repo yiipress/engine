@@ -327,6 +327,7 @@ final class ConfigurationPackagingTest extends TestCase
             $workflow,
         );
         self::assertStringContainsString('Cache Windows package dependencies', $workflow);
+        self::assertStringNotContainsString('runtime\package-windows\app\vendor', $workflow);
         self::assertStringNotContainsString('runtime\package-windows\yiipress-markdown', $workflow);
         self::assertStringNotContainsString('runtime\package-windows\yiipress-highlighter', $workflow);
         self::assertStringContainsString('runs-on: windows-2022', $workflow);
@@ -404,6 +405,7 @@ final class ConfigurationPackagingTest extends TestCase
         self::assertActionIsPinned($workflow, 'ilammy/msvc-dev-cmd');
         self::assertActionIsPinned($workflow, 'actions/cache');
         self::assertStringContainsString('runtime\package-windows\static-php-cli', $workflow);
+        self::assertStringNotContainsString('runtime\package-windows\app\vendor', $workflow);
         self::assertStringContainsString('build/package-windows.ps1 -DistDir dist/windows-amd64', $workflow);
         self::assertStringContainsString('Resolve-Path "dist/windows-amd64/yiipress.exe"', $workflow);
         self::assertStringContainsString('Invoke-YiiPress "init:content"', $workflow);

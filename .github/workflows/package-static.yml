@@ -127,7 +127,6 @@ jobs:
             ~\AppData\Local\Composer\files
             ~\.cargo\git
             ~\.cargo\registry
-            runtime\package-windows\app\vendor
             runtime\package-windows\static-php-cli
           key: windows-package-${{ runner.os }}-${{ hashFiles('composer.lock', 'build/package-windows.ps1') }}
           restore-keys: |
