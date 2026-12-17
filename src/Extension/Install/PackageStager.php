@@ -90,6 +90,13 @@ final readonly class PackageStager
                 $expected->version,
             ));
         }
+        if ($manifest != $expected) {
+            throw new InstallException('manifest_mismatch', sprintf(
+                'The archive of %s %s contains a different extension.yaml than the selected release.',
+                $request->repository,
+                $selected->release->tag,
+            ));
+        }
         ReleaseSelector::checkMatches($manifest, $selected->release, $request->type, $request->repository);
 
         $errors = $this->compatibility->check($manifest, $request->engine, $request->platform);

@@ -231,6 +231,16 @@ final class TarGzReaderTest extends TestCase
             static fn(string $f) => self::valid()->file('theme-wonder-1.0.0/package/layout.php/x.css', 'x')->writeTo($f),
             'archive_path_collision',
         ];
+        yield 'PAX headers count as entries' => [
+            static fn(string $f) => self::valid()->paxHeader(['mtime' => '1'])->writeTo($f),
+            'archive_too_many_entries',
+            new InstallLimits(entries: 6),
+        ];
+        yield 'PAX records count toward total size' => [
+            static fn(string $f) => self::valid()->paxHeader(['comment' => str_repeat('x', 128)])->writeTo($f),
+            'archive_too_large',
+            new InstallLimits(extractedBytes: 120),
+        ];
         yield 'too many entries' => [
             static fn(string $f) => self::valid()->writeTo($f),
             'archive_too_many_entries',

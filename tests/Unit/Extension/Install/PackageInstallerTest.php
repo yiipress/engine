@@ -97,21 +97,27 @@ final class PackageInstallerTest extends TestCase
 
     public function testArchiveManifestMustMatchSelectedOne(): void
     {
-        $tagManifest = str_replace('yiipress/wonder', 'yiipress/other', ReleaseSelectorTest::manifest('1.0.0'));
+        $tagManifest = str_replace('yiipress/wonder', 'yiipress/other', ReleaseSelectorTest::manifest('1.0.0', '>=0.1.0'));
 
         $this->assertFailsUnchanged('manifest_mismatch', $this->http($tagManifest));
+    }
+
+    public function testRejectsChangedManifestWithSameIdAndVersion(): void
+    {
+        $tag = str_replace('name: Wonder', 'name: Other', ReleaseSelectorTest::manifest('1.0.0', '>=0.1.0'));
+        $this->assertFailsUnchanged('manifest_mismatch', $this->http($tag));
     }
 
     public function testExistingDestinationLeavesProjectUnchanged(): void
     {
         mkdir($this->root . '/themes/wonder', 0o755, true);
 
-        $this->assertFailsUnchanged('destination_exists', $this->http(ReleaseSelectorTest::manifest('1.0.0')));
+        $this->assertFailsUnchanged('destination_exists', $this->http(ReleaseSelectorTest::manifest('1.0.0', '>=0.1.0')));
     }
 
     public function testMissingConfigIsCheckedBeforeInstalling(): void
     {
-        $http = $this->http(ReleaseSelectorTest::manifest('1.0.0'));
+        $http = $this->http(ReleaseSelectorTest::manifest('1.0.0', '>=0.1.0'));
 
         $this->assertFailsUnchanged('config_missing', $http, new ThemeDestinationPolicy('missing'));
     }
@@ -120,7 +126,7 @@ final class PackageInstallerTest extends TestCase
     {
         $lock = MutationLock::acquire($this->root);
         try {
-            $this->assertFailsUnchanged('mutation_locked', $this->http(ReleaseSelectorTest::manifest('1.0.0')));
+            $this->assertFailsUnchanged('mutation_locked', $this->http(ReleaseSelectorTest::manifest('1.0.0', '>=0.1.0')));
         } finally {
             $lock->release();
         }
@@ -134,7 +140,7 @@ final class PackageInstallerTest extends TestCase
             '{"journal": 1, "tx": "0123456789abcdef", "operation": "install", "state": "committed", "steps": []}',
         );
 
-        $result = $this->install($this->http(ReleaseSelectorTest::manifest('1.0.0')));
+        $result = $this->install($this->http(ReleaseSelectorTest::manifest('1.0.0', '>=0.1.0')));
 
         self::assertNotNull($result->recovered);
         self::assertFileExists($this->root . '/themes/wonder/entry.php');

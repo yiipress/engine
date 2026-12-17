@@ -124,7 +124,14 @@ final class TarGzReader
             }
 
             $header = TarHeader::parse($block);
+            if (++$this->entries > $this->limits->entries) {
+                throw new InstallException('archive_too_many_entries', sprintf(
+                    'The release archive has more than %d entries.',
+                    $this->limits->entries,
+                ));
+            }
             if ($header->type === 'g' || $header->type === 'x') {
+                $this->countBytes($header->size);
                 $records = PaxRecords::parse($this->readPax($header->size));
                 if ($header->type === 'g') {
                     $this->commit = $records['comment'] ?? $this->commit;
@@ -161,13 +168,6 @@ final class TarGzReader
             // Data of a directory would be decompressed without counting toward the extracted size.
             throw TarHeader::invalid(sprintf('directory entry "%s" carries %d bytes of data', $path, $size));
         }
-        if (++$this->entries > $this->limits->entries) {
-            throw new InstallException('archive_too_many_entries', sprintf(
-                'The release archive has more than %d entries.',
-                $this->limits->entries,
-            ));
-        }
-
         $relative = $this->stripEnclosing($directory ? rtrim($path, '/') : $path, $directory);
         if ($relative === null) {
             return;
@@ -204,6 +204,17 @@ final class TarGzReader
         return $slash === false ? null : substr($path, $slash + 1);
     }
 
+    private function countBytes(int $size): void
+    {
+        $this->extracted += $size;
+        if ($this->extracted > $this->limits->extractedBytes) {
+            throw new InstallException('archive_too_large', sprintf(
+                'The release archive unpacks to more than %d bytes.',
+                $this->limits->extractedBytes,
+            ));
+        }
+    }
+
     private function writeFile(string $relative, int $size): void
     {
         if ($size > $this->limits->fileBytes) {
@@ -213,13 +224,7 @@ final class TarGzReader
                 $this->limits->fileBytes,
             ));
         }
-        $this->extracted += $size;
-        if ($this->extracted > $this->limits->extractedBytes) {
-            throw new InstallException('archive_too_large', sprintf(
-                'The release archive unpacks to more than %d bytes.',
-                $this->limits->extractedBytes,
-            ));
-        }
+        $this->countBytes($size);
 
         $path = $this->target . '/' . $relative;
         $this->makeDirectory(dirname($path));

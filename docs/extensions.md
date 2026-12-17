@@ -301,9 +301,9 @@ off.
 | Limit | Value |
 | --- | --- |
 | Archive download | 50 MiB |
-| Total extracted size | 200 MiB |
+| Total extracted size including PAX records | 200 MiB |
 | Single file | 20 MiB |
-| Archive entries | 10 000 |
+| Archive entries including PAX headers | 10 000 |
 | Release list pages (100 releases each) | 10 |
 | Release manifests read when choosing a release | 20 |
 | Connect timeout / whole request | 15 s / 300 s |
@@ -333,7 +333,7 @@ Each error is one message naming the value, with a hint when there is one. The e
 | `no_compatible_release` | No release is compatible; the message lists each one checked and why. |
 | `engine_version_unknown` | This YiiPress does not know its version, or `--engine-version` was refused. |
 | `manifest_invalid` | `extension.yaml` has [errors](#errors), is missing, or is not a theme. |
-| `manifest_mismatch` | The archive's manifest differs from the release's in ID or version, or the version differs from the tag. |
+| `manifest_mismatch` | The archive and tag have different parsed manifests, or the version differs from the tag. |
 | `download_too_large` | The archive is over the download limit. |
 | `archive_invalid` | Not a valid `.tar.gz`: broken header, checksum or truncation. |
 | `archive_layout` | Not one top-level directory, or no `extension.yaml` and `package/` in it. |
