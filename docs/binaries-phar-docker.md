@@ -95,8 +95,9 @@ when switching between branches.
 `build/static-php/spc.registry.yml` registers the highlighter and Markdown parser as
 static extensions. Their package classes prepare the Composer sources before PHP runs
 `buildconf`. The Unix build links the highlighter's Rust archive through `SPC_EXTRA_LIBS`.
-`build/static-php/pin-dependencies.php` sets direct archive URLs for selected libraries
-and UPX to reduce GitHub API requests. Update these pins when upgrading the toolchain.
+`build/static-php/dependency-pins.php` defines direct archive URLs for selected libraries
+and UPX to reduce GitHub API requests. The packaging script uses StaticPHP's own YAML
+parser to apply the pins. Update them when upgrading the toolchain.
 
 ## Dockerfiles
 

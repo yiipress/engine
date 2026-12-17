@@ -6,30 +6,13 @@ namespace YiiPress\Tests\Unit\Packaging;
 
 use PHPUnit\Framework\Attributes\Test;
 use PHPUnit\Framework\TestCase;
-use Symfony\Component\Yaml\Yaml;
-use Yiisoft\Files\FileHelper;
 
 final class DependencyPinningTest extends TestCase
 {
-    private string $root;
-
-    protected function setUp(): void
-    {
-        $this->root = sys_get_temp_dir() . '/yiipress-static-php-' . uniqid();
-        mkdir($this->root . '/config/pkg/lib', recursive: true);
-        mkdir($this->root . '/config/pkg/tool');
-        mkdir($this->root . '/vendor');
-        symlink(dirname(__DIR__, 3) . '/vendor/autoload.php', $this->root . '/vendor/autoload.php');
-    }
-
-    protected function tearDown(): void
-    {
-        FileHelper::removeDirectory($this->root);
-    }
-
     #[Test]
-    public function pinsReleaseArchivesAndPreservesPackageSettings(): void
+    public function pinsLibrarySourcesAndPreservesPackageSettings(): void
     {
+        $pins = require dirname(__DIR__, 3) . '/build/static-php/dependency-pins.php';
         $sources = [
             'libyaml' => 'https://pyyaml.org/download/libyaml/yaml-0.2.5.tar.gz',
             'zlib' => 'https://github.com/madler/zlib/releases/download/v1.3.1/zlib-1.3.1.tar.gz',
@@ -44,11 +27,18 @@ final class DependencyPinningTest extends TestCase
             ],
             'headers' => ['library.h'],
         ];
-        foreach (array_keys($sources) as $name) {
-            file_put_contents("$this->root/config/pkg/lib/$name.yml", Yaml::dump([$name => $library], 10));
+        foreach ($sources as $name => $url) {
+            $expected = $library;
+            $expected['artifact']['source'] = ['type' => 'url', 'url' => $url];
+            $pin = $pins["config/pkg/lib/$name.yml"];
+            self::assertSame([$name => $expected], $pin([$name => $library]));
         }
+    }
 
-        $upxPath = $this->root . '/config/pkg/tool/upx.yml';
+    #[Test]
+    public function pinsUpxBinariesAndPreservesExtractionMapsAndOtherPlatforms(): void
+    {
+        $pins = require dirname(__DIR__, 3) . '/build/static-php/dependency-pins.php';
         $upx = [
             'upx' => [
                 'type' => 'tool',
@@ -62,14 +52,7 @@ final class DependencyPinningTest extends TestCase
                 'tool' => ['provides' => ['upx']],
             ],
         ];
-        file_put_contents($upxPath, Yaml::dump($upx, 10));
-
-        $this->runPinningScript();
-
-        foreach ($sources as $name => $url) {
-            $library['artifact']['source'] = ['type' => 'url', 'url' => $url];
-            self::assertSame([$name => $library], Yaml::parseFile("$this->root/config/pkg/lib/$name.yml"));
-        }
+        $actual = $pins['config/pkg/tool/upx.yml']($upx);
 
         $baseUrl = 'https://github.com/upx/upx/releases/download/v5.3.1/upx-5.3.1-';
         $upx['upx']['artifact']['binary']['linux-x86_64'] = [
@@ -82,18 +65,6 @@ final class DependencyPinningTest extends TestCase
             'url' => $baseUrl . 'win64.zip',
             'extract' => ['upx.exe' => '{pkg_root_path}/bin/upx.exe'],
         ];
-        self::assertSame($upx, Yaml::parseFile($upxPath));
-    }
-
-    private function runPinningScript(): void
-    {
-        $previous = getcwd();
-        self::assertIsString($previous);
-        try {
-            chdir($this->root);
-            require dirname(__DIR__, 3) . '/build/static-php/pin-dependencies.php';
-        } finally {
-            chdir($previous);
-        }
+        self::assertSame($upx, $actual);
     }
 }
