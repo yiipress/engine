@@ -161,12 +161,10 @@ editor configured in `content/config.yaml`.
 
 ### Standalone executables
 
-The [StaticPHP 3 executables](docs/binaries-phar-docker.md#standalone-executable-sizes) measured **5.61–5.81 MiB**
-across Linux, macOS, and Windows, including PHP and the native extensions.
-
-On Linux x86-64, the standalone executable rebuilt the YiiPress documentation in **175 ms** and a site with
-1,000 realistic entries in **1.194 s**. These are median times with two workers and caching disabled.
-See the [comparison with StaticPHP 2](docs/benchmarking.md#standalone-build-times) for the hardware and method.
+The [standalone executables](docs/binaries-phar-docker.md#standalone-executable-sizes) range from **5.61 to 5.81 MiB**
+including PHP and native extensions. In the [Linux benchmark](docs/benchmarking.md#standalone-build-times),
+two workers rebuilt the documentation in **175 ms** and a site with 1,000 realistic entries in **1.194 s**
+with caching disabled.
 
 ### Docker benchmarks
 

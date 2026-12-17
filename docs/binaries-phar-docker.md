@@ -71,19 +71,13 @@ make package-distroless-push
 
 ## Standalone executable sizes
 
-The StaticPHP 3.0.1 build reduced the installed size on every platform. Each executable includes the PHP
-runtime, native extensions, and the YiiPress PHAR.
+Each installed executable includes PHP, native extensions, and the YiiPress PHAR.
 
-| Platform | [StaticPHP 2](https://github.com/yiipress/engine/actions/runs/49563925393) | [StaticPHP 3.0.1](https://github.com/yiipress/engine/actions/runs/50169333202) | Size reduction |
-|---|---:|---:|---:|
-| Linux x86-64 | 5,975,209 bytes | 5,882,721 bytes | 1.55% |
-| macOS arm64 | 6,665,589 bytes | 6,097,291 bytes | 8.53% |
-| Windows x86-64 | 6,304,301 bytes | 5,952,042 bytes | 5.59% |
-
-The [comparison](https://github.com/yiipress/engine/pull/223#issuecomment-7809010285) measured
-`yiipress` or `yiipress.exe` after extracting the CI archives for `3060bac` and `a1cef65`.
-Download sizes vary with archive compression. See [standalone build times](benchmarking.md#standalone-build-times)
-for the Linux measurements.
+| Platform | Executable size |
+|---|---:|
+| Linux x86-64 | 5.61 MiB |
+| macOS arm64 | 5.81 MiB |
+| Windows x86-64 | 5.68 MiB |
 
 ## Static PHP toolchain
 
