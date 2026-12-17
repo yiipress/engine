@@ -5,7 +5,7 @@ set -euo pipefail
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 PHP_VERSION="${PHP_VERSION:-8.5}"
 STATIC_PHP_CLI_REF="${STATIC_PHP_CLI_REF:-513f8928468453cca8231cc4d304656deee1724b}"
-STATIC_PHP_EXTENSIONS="${STATIC_PHP_EXTENSIONS:-ctype,filter,highlighter,mdparser,mbstring,opcache,pcntl,phar,xmlwriter,yaml}"
+STATIC_PHP_EXTENSIONS="${STATIC_PHP_EXTENSIONS:-ctype,filter,highlighter,mdparser,mbstring,opcache,pcntl,phar,xmlwriter,yaml,zlib}"
 
 detect_arch() {
     case "$(uname -m)" in

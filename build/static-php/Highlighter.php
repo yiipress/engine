@@ -67,17 +67,14 @@ final class Highlighter extends PhpExtensionPackage
             throw new RuntimeException('Unable to read highlighter config.m4.');
         }
 
-        $highlighterConfigContents = str_replace(
-            [
-                "\next_shared=yes\n",
-                'PHP_NEW_EXTENSION([highlighter], [highlighter.c], [yes])',
-            ],
-            [
-                "\n",
-                'PHP_NEW_EXTENSION([highlighter], [highlighter.c], [$ext_shared])',
-            ],
-            $highlighterConfigContents,
-        );
+        // Keep the extension's Cargo build and version detection. Its shared-library
+        // flags would leak into PHP's subsequent configure probes in a static build.
+        $shared = strpos($highlighterConfigContents, 'ext_shared=yes');
+        if ($shared === false) {
+            throw new RuntimeException('Unable to locate highlighter shared build configuration.');
+        }
+        $highlighterConfigContents = substr($highlighterConfigContents, 0, $shared)
+            . 'PHP_NEW_EXTENSION([highlighter], [highlighter.c], [no])' . "\n";
 
         file_put_contents($highlighterConfig, $highlighterConfigContents);
     }

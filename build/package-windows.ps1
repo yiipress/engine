@@ -2,7 +2,7 @@ param(
     [string] $DistDir = "dist/windows-amd64",
     [string] $PhpVersion = "8.5",
     [string] $StaticPhpCliRef = "513f8928468453cca8231cc4d304656deee1724b",
-    [string] $StaticPhpExtensions = "ctype,filter,highlighter,mdparser,mbstring,opcache,phar,xmlwriter,yaml"
+    [string] $StaticPhpExtensions = "ctype,filter,highlighter,mdparser,mbstring,opcache,phar,xmlwriter,yaml,zlib"
 )
 
 $ErrorActionPreference = "Stop"

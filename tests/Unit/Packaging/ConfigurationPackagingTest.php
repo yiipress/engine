@@ -719,6 +719,8 @@ final class ConfigurationPackagingTest extends TestCase
             $script = file_get_contents($root . '/' . $path);
             self::assertIsString($script);
             self::assertStringContainsString('513f8928468453cca8231cc4d304656deee1724b', $script);
+            // The micro runtime must read the gzip-compressed PHAR.
+            self::assertStringContainsString(',zlib', $script);
             self::assertStringContainsString('SPC_REGISTRIES', $script);
             self::assertStringContainsString('spc.registry.yml', $script);
             self::assertStringContainsString('pin-dependencies.php', $script);
