@@ -31,6 +31,7 @@ use YiiPress\Processor\Shortcode\TweetProcessor;
 use YiiPress\Processor\Shortcode\VimeoProcessor;
 use YiiPress\Processor\Shortcode\YouTubeProcessor;
 use YiiPress\Processor\MarkdownProcessor;
+use YiiPress\Processor\RootRelativeLinkProcessor;
 use YiiPress\Processor\SyntaxHighlightProcessor;
 use YiiPress\Processor\TagLinkProcessor;
 use YiiPress\Processor\Toc\TocProcessor;
@@ -40,6 +41,8 @@ use Yiisoft\Definitions\Reference;
 $workingDirectory = getcwd() ?: dirname(__DIR__, 3);
 
 return [
+    'questionRenderer' => static fn(QuestionProcessor $processor): QuestionProcessor => $processor->withRendering(),
+    'codeGroupRenderer' => static fn(CodeGroupProcessor $processor): CodeGroupProcessor => $processor->withRendering(),
     OEmbedProcessor::class => [
         'class' => OEmbedProcessor::class,
         '__construct()' => [
@@ -62,14 +65,16 @@ return [
             Reference::to(MarkdownProcessor::class),
             // Render preserved oEmbed HTML after Markdown.
             Reference::to(OEmbedProcessor::class),
+            // Rebase root-relative links from Markdown and raw HTML onto the current page.
+            Reference::to(RootRelativeLinkProcessor::class),
             Reference::to(LatexMathProcessor::class),
             Reference::to(TagLinkProcessor::class),
             Reference::to(MermaidProcessor::class),
             Reference::to(SyntaxHighlightProcessor::class),
             // Complete the second code-group pass using the rendered, highlighted code blocks.
-            Reference::to(CodeGroupProcessor::class),
+            Reference::to('codeGroupRenderer'),
             // Render preserved question shortcodes after the later processors.
-            Reference::to(QuestionProcessor::class),
+            Reference::to('questionRenderer'),
             Reference::to(TocProcessor::class),
         ],
     ],
@@ -79,9 +84,11 @@ return [
             // Preserve question shortcode metadata before Markdown.
             Reference::to(QuestionProcessor::class),
             Reference::to(MarkdownProcessor::class),
+            // Make root-relative links absolute with the base_url path.
+            Reference::to(RootRelativeLinkProcessor::class),
             Reference::to(TagLinkProcessor::class),
             // Render preserved question shortcodes after the later processors.
-            Reference::to(QuestionProcessor::class),
+            Reference::to('questionRenderer'),
         ],
     ],
     BuildCommand::class => [

@@ -95,6 +95,7 @@ use function memory_get_peak_usage;
 use function min;
 use function number_format;
 use function pathinfo;
+use function phpversion;
 use function preg_match;
 use function range;
 use function shell_exec;
@@ -245,7 +246,15 @@ final class BuildCommand extends Command
         $themeAssetMappings = $themeAssetCopier->mappings($this->themeRegistry);
         $pipelineAssetMappings = $this->contentPipeline->collectAssetFiles();
         $allAssetMappings = $contentAssetMappings + $themeAssetMappings + $pipelineAssetMappings;
-        $sharedScope = [$contentDir, $siteConfig, $includeDrafts, $includeFuture, $this->templateResolver->templateDirs()];
+        $mdParserVersion = (string) phpversion('mdparser');
+        $sharedScope = [
+            $contentDir,
+            $siteConfig,
+            $includeDrafts,
+            $includeFuture,
+            $this->templateResolver->templateDirs(),
+            $mdParserVersion,
+        ];
         $sharedOutputs = (!$dryRun && !$noWrite)
             ? new SharedOutputCache(RuntimePaths::cachePath($rootPath) . '/shared-output-' . hash('xxh128', $outputDir) . '.json', $outputDir)
             : null;
@@ -644,7 +653,7 @@ final class BuildCommand extends Command
             $cache = null;
             if (!$noCache && !$noWrite && !$rebuildEntryDependencies) {
                 $cacheDir = RuntimePaths::cachePath($rootPath) . '/build';
-                $cache = new BuildCache($cacheDir, $this->templateResolver->templateDirs());
+                $cache = new BuildCache($cacheDir, $this->templateResolver->templateDirs(), $mdParserVersion);
             }
 
             $recordedSources = $manifest?->entries() ?? [];
@@ -956,12 +965,12 @@ final class BuildCommand extends Command
                 }));
             }
 
-            $feedWriter = new FeedWriter($this->feedPipeline, $authors);
+            $feedWriter = new FeedWriter($this->feedPipeline, $authors, $assetManifest);
             $feedCount = new ParallelTaskRunner()->run(
                 $feedTasks,
                 $feedWriter->workerCountFor($feedTasks, $workerCount),
                 fn(array $feedTask): int => $feedWriter->writeTask($feedTask, $siteConfig, $outputDir, $noWrite),
-                fn(array $chunk): WorkerJobInterface => new FeedWorkerJob($chunk, $siteConfig, $outputDir, $contentDir, $authors, $noWrite),
+                fn(array $chunk): WorkerJobInterface => new FeedWorkerJob($chunk, $siteConfig, $outputDir, $contentDir, $authors, $noWrite, $assetManifest),
                 minTasksPerWorker: 1,
             );
 
@@ -977,7 +986,7 @@ final class BuildCommand extends Command
                     [$collections, $sharedOutputs->entryKeys(array_slice($siteFeedEntries, 0, Collection::DEFAULT_FEED_LIMIT))],
                 ) ?? true;
                 if ($writeSiteFeed) {
-                    $feedGenerator = new FeedGenerator($this->feedPipeline, $authors);
+                    $feedGenerator = new FeedGenerator($this->feedPipeline, $authors, $assetManifest);
                     if ($noWrite) {
                         $feedGenerator->generateSiteAtom($siteConfig, $collections, $siteFeedEntries);
                         $feedGenerator->generateSiteRss($siteConfig, $collections, $siteFeedEntries);

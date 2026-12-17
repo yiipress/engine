@@ -86,14 +86,8 @@ final class ConfigurationPackagingTest extends TestCase
     {
         $root = dirname(__DIR__, 3);
         $dockerfile = file_get_contents($root . '/docker/Dockerfile');
-        $registrationPatch = file_get_contents($root . '/build/static-php/register-yiipress-highlighter.php');
-
         self::assertIsString($dockerfile);
-        self::assertIsString($registrationPatch);
         self::assertStringNotContainsString('sockets', $dockerfile);
-        self::assertStringNotContainsString('php_sockets', $registrationPatch);
-        self::assertStringNotContainsString('sockets_module_entry', $registrationPatch);
-        self::assertStringContainsString("DIRECTORY_SEPARATOR === '\\\\'", $registrationPatch);
     }
 
     #[Test]
@@ -110,6 +104,7 @@ final class ConfigurationPackagingTest extends TestCase
         foreach ([$dockerfile, $macosScript, $windowsScript] as $source) {
             self::assertStringContainsString('xmlwriter', $source);
             self::assertStringNotContainsString(',xml,xmlwriter', $source);
+            self::assertDoesNotMatchRegularExpression('/\bdom\b/', $source);
         }
     }
 
@@ -280,6 +275,7 @@ final class ConfigurationPackagingTest extends TestCase
         self::assertStringContainsString('build/package-phar.php', $script);
         self::assertStringContainsString('yiipress.exe', $script);
         self::assertStringContainsString('x86_64-pc-windows-msvc', $script);
+        self::assertStringContainsString('static-php-v3/', $script);
         self::assertStringContainsString('micro:combine', $script);
         self::assertStringContainsString('$appPath = Join-Path $workPath "app"', $script);
         self::assertStringContainsString('Push-Location $appPath', $script);
@@ -305,7 +301,6 @@ final class ConfigurationPackagingTest extends TestCase
         self::assertStringContainsString('buildroot/lib', $script);
         self::assertStringContainsString('highlighter.lib', $script);
         self::assertStringContainsString('$env:RUSTFLAGS = "-C target-feature=+crt-static"', $script);
-        self::assertStringContainsString('upx', $script);
         self::assertStringNotContainsString('opcache,openssl,phar', $script);
         self::assertStringContainsString('foreach ($directory in @("config", "src", "themes"))', $script);
         self::assertStringNotContainsString('"public"', $script);
@@ -319,12 +314,14 @@ final class ConfigurationPackagingTest extends TestCase
 
         self::assertStringContainsString('build/package-phar.php', $script);
         self::assertStringContainsString('BIN_PATH="${DIST_PATH}/yiipress"', $script);
+        self::assertStringContainsString('static-php-v3/', $script);
         self::assertStringContainsString('HOST_ARCH="$(detect_arch)"', $script);
         self::assertStringContainsString('package-macos does not support cross-compilation', $script);
         self::assertStringContainsString('aarch64-apple-darwin', $script);
         self::assertStringContainsString('x86_64-apple-darwin', $script);
         self::assertStringContainsString('micro:combine', $script);
         self::assertStringContainsString('wrappe --compression 16', $script);
+        self::assertStringContainsString('-Wl,-dead_strip', $script);
         self::assertStringContainsString('APP_PATH="${WORK_PATH}/app"', $script);
         self::assertStringContainsString('pushd "$APP_PATH"', $script);
         self::assertStringContainsString('require_command "$command"', $script);
@@ -450,7 +447,7 @@ final class ConfigurationPackagingTest extends TestCase
         self::assertActionIsPinned($workflow, 'dtolnay/rust-toolchain');
         self::assertActionIsPinned($workflow, 'ilammy/msvc-dev-cmd');
         self::assertActionIsPinned($workflow, 'actions/cache');
-        self::assertStringContainsString('runtime\package-windows\static-php-cli', $workflow);
+        self::assertStringContainsString('runtime\package-windows\static-php-v3', $workflow);
         self::assertStringContainsString('build/package-windows.ps1 -DistDir dist/windows-amd64', $workflow);
         self::assertStringContainsString('Resolve-Path "dist/windows-amd64/yiipress.exe"', $workflow);
         self::assertStringContainsString('Invoke-YiiPress "init:content"', $workflow);
@@ -465,7 +462,7 @@ final class ConfigurationPackagingTest extends TestCase
         self::assertStringContainsString('name: macOS binary tests', $workflow);
         self::assertStringContainsString('runs-on: macos-15', $workflow);
         self::assertStringContainsString('targets: aarch64-apple-darwin', $workflow);
-        self::assertStringContainsString('runtime/package-macos/static-php-cli', $workflow);
+        self::assertStringContainsString('runtime/package-macos/static-php-v3', $workflow);
         self::assertStringContainsString(
             'make package-macos PACKAGE_MACOS_ARCH=arm64 PACKAGE_MACOS_DIST=dist/macos-arm64',
             $workflow,
@@ -689,6 +686,11 @@ final class ConfigurationPackagingTest extends TestCase
         self::assertStringContainsString('make bench-generate', $benchmark);
         self::assertStringContainsString('make bench-generate-realistic', $benchmark);
         self::assertStringContainsString('make bench-baseline', $benchmark);
+        self::assertStringContainsString(
+            "working-directory: current\n        run: |\n          make build\n"
+            . "          make -- composer install --no-progress --no-interaction\n",
+            $benchmark,
+        );
         self::assertStringContainsString('make bench-compare BENCH_ASSERT=', $benchmark);
         self::assertStringContainsString('make rector', $autoFormat);
         self::assertStringContainsString('make cs-fix', $autoFormat);
@@ -766,77 +768,38 @@ final class ConfigurationPackagingTest extends TestCase
     }
 
     #[Test]
-    public function staticBinaryBuildTrimsUnusedServerSource(): void
+    public function allMacosPackagingWorkflowsInstallGperf(): void
+    {
+        foreach (['package-static', 'run-tests', 'release'] as $name) {
+            $workflow = file_get_contents(dirname(__DIR__, 3) . "/.github/workflows/$name.yml");
+            self::assertIsString($workflow);
+            self::assertMatchesRegularExpression('/brew install .*\bgperf\b/', $workflow, $name);
+        }
+    }
+
+    #[Test]
+    public function staticBuildsUseTheSameMicroTargetAndRegistry(): void
     {
         $root = dirname(__DIR__, 3);
-        $workingDirectory = sys_get_temp_dir() . '/yiipress-source-config-' . uniqid();
-        mkdir($workingDirectory);
-
-        $unusedServerSource = 'fr' . 'an' . 'ken' . 'php';
-        $sourceConfig = $workingDirectory . '/source.json';
-        $libraryConfig = $workingDirectory . '/lib.json';
-
-        try {
-            file_put_contents(
-                $sourceConfig,
-                json_encode(
-                    [
-                        $unusedServerSource => ['type' => 'url'],
-                        'curl' => ['repo' => 'curl/curl', 'match' => '^curl-(.*)$', 'prefer-stable' => true, 'alt' => []],
-                        'icu' => ['repo' => 'unicode-org/icu', 'match' => '^release-(.*)$', 'prefer-stable' => true, 'alt' => []],
-                        'libyaml' => ['repo' => 'yaml/libyaml', 'match' => '^(.*)$', 'prefer-stable' => true, 'alt' => []],
-                        'zlib' => ['repo' => 'madler/zlib', 'match' => '^(.*)$', 'prefer-stable' => true, 'alt' => []],
-                    ],
-                    JSON_THROW_ON_ERROR,
-                ),
-            );
-            file_put_contents(
-                $libraryConfig,
-                json_encode(
-                    [
-                        'php' => [
-                            'lib-depends' => ['lib-base', 'micro', $unusedServerSource],
-                            'lib-depends-macos' => ['lib-base', 'micro', 'libxml2', $unusedServerSource],
-                        ],
-                        'micro' => ['type' => 'target'],
-                        $unusedServerSource => ['source' => $unusedServerSource, 'type' => 'target'],
-                    ],
-                    JSON_THROW_ON_ERROR,
-                ),
-            );
-
-            /** @var list<string> $output */
-            $output = [];
-            $exitCode = 1;
-            exec(
-                escapeshellarg(PHP_BINARY) . ' '
-                . escapeshellarg($root . '/build/static-php/patch-source-config.php') . ' '
-                . escapeshellarg($sourceConfig) . ' '
-                . escapeshellarg($libraryConfig),
-                $output,
-                $exitCode,
-            );
-            $sources = json_decode((string) file_get_contents($sourceConfig), true, flags: JSON_THROW_ON_ERROR);
-            $libraries = json_decode((string) file_get_contents($libraryConfig), true, flags: JSON_THROW_ON_ERROR);
-            self::assertIsArray($sources);
-            self::assertIsArray($libraries);
-            self::assertIsArray($libraries['php']);
-            self::assertIsArray($libraries['php']['lib-depends']);
-            self::assertIsArray($libraries['php']['lib-depends-macos']);
-
-            self::assertSame(0, $exitCode);
-            self::assertArrayNotHasKey($unusedServerSource, $sources);
-            self::assertArrayNotHasKey($unusedServerSource, $libraries);
-            self::assertNotContains($unusedServerSource, $libraries['php']['lib-depends']);
-            self::assertNotContains($unusedServerSource, $libraries['php']['lib-depends-macos']);
-        } finally {
-            if (is_file($sourceConfig)) {
-                unlink($sourceConfig);
+        foreach (['docker/Dockerfile', 'build/package-macos.sh', 'build/package-windows.ps1'] as $path) {
+            $script = file_get_contents($root . '/' . $path);
+            self::assertIsString($script);
+            self::assertStringContainsString('513f8928468453cca8231cc4d304656deee1724b', $script);
+            // The micro runtime must read the gzip-compressed PHAR.
+            self::assertStringContainsString(',zlib', $script);
+            self::assertStringContainsString('SPC_REGISTRIES', $script);
+            self::assertStringContainsString('spc.registry.yml', $script);
+            self::assertStringContainsString('pin-dependencies.php', $script);
+            self::assertStringContainsString('build:php-micro', $script);
+            self::assertStringContainsString('--dl-with-php=', $script);
+            self::assertStringContainsString('--disable-opcache-jit', $script);
+            if ($path !== 'build/package-macos.sh') {
+                self::assertStringContainsString('--with-upx-pack', $script);
             }
-            if (is_file($libraryConfig)) {
-                unlink($libraryConfig);
-            }
-            rmdir($workingDirectory);
+            self::assertStringNotContainsString('-Os', $script);
+            self::assertStringContainsString('micro:combine', $script);
+            self::assertStringNotContainsString('--without-suggestions', $script);
+            self::assertStringNotContainsString('install-pkg', $script);
         }
     }
 
@@ -1036,29 +999,36 @@ PHP;
     }
 
     #[Test]
-    public function customStaticExtensionsAreAvailableForWindowsBuilds(): void
+    public function staticLinuxBuildOmitsDynamicExports(): void
     {
-        $extensionConfigPatch = file_get_contents(dirname(__DIR__, 3) . '/build/static-php/patch-extension-config.php');
-        $registrationPatch = file_get_contents(dirname(__DIR__, 3) . '/build/static-php/register-yiipress-highlighter.php');
-        self::assertIsString($extensionConfigPatch);
-        self::assertIsString($registrationPatch);
+        $directory = dirname(__DIR__, 3) . '/build/static-php/';
+        $registry = yaml_parse(file_get_contents($directory . 'spc.registry.yml'));
+        $source = file_get_contents($directory . $registry['package']['classes']['YiiPress\\StaticBuild\\Micro']);
+        self::assertIsString($source);
+        self::assertStringContainsString("'buildconfForUnix'], 'php-micro'", $source);
+        self::assertStringContainsString("PHP_OS_FAMILY !== 'Linux'", $source);
+        self::assertStringContainsString("/sapi/micro/config.m4', ' -export-dynamic ', ' '", $source);
+    }
 
-        self::assertStringContainsString("'highlighter'", $extensionConfigPatch);
-        self::assertStringContainsString("'mdparser'", $extensionConfigPatch);
-        self::assertStringNotContainsString("'unix-only' => true", $extensionConfigPatch);
-        self::assertStringContainsString("patch_point() !== 'after-exts-extract'", $registrationPatch);
-        self::assertStringContainsString('ARG_ENABLE("highlighter"', $registrationPatch);
-        self::assertStringContainsString('MDPARSER_SOURCE is required.', $registrationPatch);
-        self::assertStringContainsString('/php-src/ext/mdparser/config.w32', $registrationPatch);
-        self::assertStringContainsString('EXTENSION("highlighter", "highlighter.c", false);', $registrationPatch);
-        self::assertStringContainsString('$highlighterWindowsConfigReplacementCount !== 1', $registrationPatch);
-        self::assertStringContainsString(
-            'str_contains($highlighterWindowsConfigContents, \'EXTENSION("highlighter", "highlighter.c", false);\')',
-            $registrationPatch,
-        );
-        self::assertStringContainsString('EXTENSION("mdparser", wrapper_sources, false);', $registrationPatch);
-        self::assertStringContainsString('mdparser config.w32 was not found.', $registrationPatch);
-        self::assertStringContainsString('phpext_mdparser_ptr', $registrationPatch);
+    #[Test]
+    public function staticRegistryDeclaresBothExtensionsForUnixAndWindows(): void
+    {
+        $directory = dirname(__DIR__, 3) . '/build/static-php/';
+        $registry = yaml_parse(file_get_contents($directory . 'spc.registry.yml'));
+        $extensions = yaml_parse(file_get_contents($directory . $registry['package']['config'][0]));
+        foreach (['Highlighter', 'MdParser'] as $class) {
+            $name = strtolower($class);
+            self::assertSame('php-extension', $extensions["ext-$name"]['type']);
+            $path = $registry['package']['classes']['YiiPress\\StaticBuild\\' . $class];
+            $source = file_get_contents($directory . $path);
+            self::assertIsString($source);
+            self::assertStringContainsString("#[Extension('$name')]", $source);
+            self::assertStringContainsString("class $class extends PhpExtensionPackage", $source);
+            self::assertStringContainsString("'buildconfForUnix'], 'ext-$name'", $source);
+            self::assertStringContainsString("'buildconfForWindows'], 'ext-$name'", $source);
+            self::assertStringContainsString("/php-src/ext/$name", $source);
+            self::assertStringContainsString(strtoupper($name) . '_SOURCE', $source);
+        }
     }
 
     #[Test]
@@ -1146,14 +1116,21 @@ PHP;
     }
 
     #[Test]
-    public function dockerBuildsMdParserExtensionFromPackagistPackage(): void
+    public function buildsUseTheSameMdParserRelease(): void
     {
-        $dockerfile = file_get_contents(dirname(__DIR__, 3) . '/docker/Dockerfile');
+        $root = dirname(__DIR__, 3);
+        $dockerfile = file_get_contents($root . '/docker/Dockerfile');
+        $macosScript = file_get_contents($root . '/build/package-macos.sh');
+        $windowsScript = file_get_contents($root . '/build/package-windows.ps1');
         self::assertIsString($dockerfile);
+        self::assertIsString($macosScript);
+        self::assertIsString($windowsScript);
 
         self::assertStringContainsString('composer create-project --no-dev --no-progress --no-interaction iliaal/mdparser', $dockerfile);
-        self::assertStringContainsString('iliaal/mdparser /build/mdparser-extension "^0.6.1"', $dockerfile);
-        self::assertStringContainsString('iliaal/mdparser /opt/mdparser "^0.6.1"', $dockerfile);
+        self::assertMatchesRegularExpression('~iliaal/mdparser /build/mdparser-extension 0\.8\.2(?:\s|$)~', $dockerfile);
+        self::assertMatchesRegularExpression('~iliaal/mdparser /opt/mdparser 0\.8\.2(?:\s|$)~', $dockerfile);
+        self::assertStringContainsString('iliaal/mdparser \\' . "\n" . '    "$MDPARSER_PATH" \\' . "\n    0.8.2\n", $macosScript);
+        self::assertMatchesRegularExpression('/"iliaal\/mdparser",\s+\$mdparserPath,\s+"0\.8\.2"/', $windowsScript);
         self::assertStringContainsString('docker-php-ext-enable highlighter mdparser', $dockerfile);
         self::assertStringNotContainsString('md4c \\', $dockerfile);
         self::assertStringNotContainsString('pecl.php.net/get/md4c', $dockerfile);

@@ -1,0 +1,4 @@
+ext-highlighter:
+  type: php-extension
+ext-mdparser:
+  type: php-extension

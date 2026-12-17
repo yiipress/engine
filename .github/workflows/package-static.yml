@@ -44,7 +44,7 @@ jobs:
 
       - name: Log in to Container Registry
         if: github.event_name != 'pull_request' && github.ref == 'refs/heads/master'
-        uses: docker/login-action@dbcb813823bdd20940b903addbd779551569679f
+        uses: docker/login-action@8aa5831fb8d48d8f76594c7ddde61ae58019f550
         with:
           registry: ${{ env.REGISTRY }}
           username: ${{ github.actor }}
@@ -143,8 +143,8 @@ jobs:
             ~\.cargo\git
             ~\.cargo\registry
             runtime\package-windows\app\vendor
-            runtime\package-windows\static-php-cli
-          key: windows-package-${{ runner.os }}-${{ hashFiles('composer.lock', 'build/package-windows.ps1') }}
+            runtime\package-windows\static-php-v3
+          key: windows-package-${{ runner.os }}-${{ hashFiles('composer.lock', 'build/package-windows.ps1', 'build/static-php/*') }}
           restore-keys: |
             windows-package-${{ runner.os }}-
 
@@ -199,7 +199,7 @@ jobs:
 
       - name: Install macOS package dependencies
         run: |
-          brew install autoconf automake bison re2c pkgconf
+          brew install autoconf automake bison re2c pkgconf gperf
           echo "$(brew --prefix bison)/bin" >> "$GITHUB_PATH"
 
       - name: Cache macOS package dependencies
@@ -210,8 +210,8 @@ jobs:
             ~/.cargo/git
             ~/.cargo/registry
             runtime/package-macos/app/vendor
-            runtime/package-macos/static-php-cli
-          key: macos-package-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('composer.lock', 'build/package-macos.sh', 'build/static-php/*.php') }}
+            runtime/package-macos/static-php-v3
+          key: macos-package-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('composer.lock', 'build/package-macos.sh', 'build/static-php/*') }}
           restore-keys: |
             macos-package-${{ runner.os }}-${{ runner.arch }}-
 

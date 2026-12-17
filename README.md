@@ -37,8 +37,8 @@ irm https://raw.githubusercontent.com/yiipress/engine/master/install.ps1 | iex
 Both installers verify the latest release checksum and put `yiipress` on `PATH`. Run the same command again to update it.
 Set `YIIPRESS_INSTALL_DIR` to install into another directory.
 
-Use the static binary for normal projects: it includes the runtime and native extensions, so you do not need Docker, PHP, Composer,
-or a database on the machine that builds or previews the site.
+The [standalone executable](docs/binaries-phar-docker.md#standalone-executable-sizes) includes PHP and the native extensions.
+You can build and preview a site without installing Docker, PHP, Composer, or a database.
 
 ## Features
 
@@ -173,8 +173,7 @@ and Xdebug disabled (five-iteration PHPBench modal estimates):
 | 1 000 realistic entries (~27 KB each) | Incremental, no changes | ~93 ms |
 | 1 000 realistic entries (~27 KB each) | Incremental, 1 changed entry | ~199 ms |
 
-See [`docs/benchmarking.md`](docs/benchmarking.md#current-results-8-september-2026) for detailed results,
-measurement conditions, and reproduction commands. Timings vary by hardware and filesystem.
+See the [benchmarking guide](docs/benchmarking.md) for standalone build times, measurement conditions, and reproduction commands.
 
 ## Documentation
 
