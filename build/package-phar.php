@@ -42,13 +42,8 @@ $includeDirectories = [
     'src',
     'themes',
     'vendor',
+    'packages/plugin-api',
 ];
-
-// Composer links the local package by default. Traverse only this known link,
-// keeping the vendor path used by Composer's generated class map.
-if (is_link($root . '/vendor/yiipress/plugin-api')) {
-    $includeDirectories[] = 'vendor/yiipress/plugin-api';
-}
 
 foreach ($includeDirectories as $directory) {
     $path = $root . '/' . $directory;
@@ -69,6 +64,15 @@ foreach ($includeDirectories as $directory) {
 
         $fullPath = $file->getPathname();
         $localPath = str_replace('\\', '/', substr($fullPath, strlen($root) + 1));
+
+        // Composer may install a symlink, a Windows junction, or a copy. Always
+        // package the checkout once at the path used by Composer's autoloader.
+        if (str_starts_with($localPath, 'vendor/yiipress/plugin-api/')) {
+            continue;
+        }
+        if ($directory === 'packages/plugin-api') {
+            $localPath = 'vendor/yiipress/plugin-api/' . substr($localPath, strlen('packages/plugin-api/'));
+        }
 
         if (PharArchiveFilter::shouldExclude($localPath)) {
             continue;
