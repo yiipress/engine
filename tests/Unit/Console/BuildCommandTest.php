@@ -223,6 +223,34 @@ PLUGIN,
         assertStringNotContainsString('Changed /blog/post-0/', $html);
     }
 
+    public function testDisabledLifecyclePluginsAreExcludedFromCollectionInventory(): void
+    {
+        $contentDir = $this->createMinimalContent([
+            'about.md' => "---\ntitle: About\n---\nAbout.",
+            'lifecycle-plugins/_collection.yaml' => "title: Plugins\n",
+            'lifecycle-plugins/old.md' => "---\ntitle: Old\n---\nOld.",
+        ]);
+        $this->runBuild($contentDir);
+        $manifest = new BuildManifest($this->manifestPath());
+        $manifest->load();
+        $output = $this->outputDir . '/old.html';
+        file_put_contents($output, 'Old');
+        $manifest->record($contentDir . '/lifecycle-plugins/old.md', [$output]);
+        $manifest->save();
+        $sharedOutputPath = RuntimePaths::cachePath(dirname(__DIR__, 3))
+            . '/shared-output-' . hash('xxh128', $this->outputDir) . '.json';
+        $cache = json_decode((string) file_get_contents($sharedOutputPath), true, 512, JSON_THROW_ON_ERROR);
+        $cache['version'] = 2;
+        file_put_contents($sharedOutputPath, json_encode($cache, JSON_THROW_ON_ERROR));
+
+        $this->runBuild($contentDir);
+        self::assertFileDoesNotExist($output);
+
+        file_put_contents($contentDir . '/lifecycle-plugins/_collection.yaml', "title: Ignored\n");
+        $result = $this->runBuildResult($contentDir);
+        assertStringContainsString('No changes detected', $result['output']);
+    }
+
     public function testRejectsInvalidLifecyclePlugins(): void
     {
         $contentDir = $this->createMinimalContent([

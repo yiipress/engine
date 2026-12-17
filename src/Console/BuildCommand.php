@@ -1915,7 +1915,10 @@ final class BuildCommand extends Command
             /** @var SplFileInfo $item */
             if ($item->isDir()) {
                 $name = $item->getFilename();
-                if ($name === 'lifecycle-plugins' && $siteConfig->lifecyclePlugins !== []) {
+                if ($name === 'lifecycle-plugins') {
+                    if ($siteConfig->lifecyclePlugins === []) {
+                        continue;
+                    }
                     $pluginFiles = new RecursiveIteratorIterator(
                         new RecursiveDirectoryIterator($item->getPathname(), RecursiveDirectoryIterator::SKIP_DOTS),
                     );
