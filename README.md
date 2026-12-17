@@ -37,8 +37,8 @@ irm https://raw.githubusercontent.com/yiipress/engine/master/install.ps1 | iex
 Both installers verify the latest release checksum and put `yiipress` on `PATH`. Run the same command again to update it.
 Set `YIIPRESS_INSTALL_DIR` to install into another directory.
 
-Use the static binary for normal projects: it includes the runtime and native extensions, so you do not need Docker, PHP, Composer,
-or a database on the machine that builds or previews the site.
+The [standalone executable](docs/binaries-phar-docker.md#standalone-executable-sizes) includes PHP and the native extensions.
+You can build and preview a site without installing Docker, PHP, Composer, or a database.
 
 ## Features
 
@@ -159,15 +159,6 @@ editor configured in `content/config.yaml`.
 
 ## Performance
 
-### Standalone executables
-
-The [standalone executables](docs/binaries-phar-docker.md#standalone-executable-sizes) range from **5.61 to 5.81 MiB**
-including PHP and native extensions. In the [Linux benchmark](docs/benchmarking.md#standalone-build-times),
-two workers rebuilt the documentation in **175 ms** and a site with 1,000 realistic entries in **1.194 s**
-with caching disabled.
-
-### Docker benchmarks
-
 Benchmark highlights measured on 8 September 2026 in Docker on an AMD Ryzen 9 7950X, with PHP 8.5.10
 and Xdebug disabled (five-iteration PHPBench modal estimates):
 
@@ -181,8 +172,7 @@ and Xdebug disabled (five-iteration PHPBench modal estimates):
 | 1 000 realistic entries (~27 KB each) | Incremental, no changes | ~93 ms |
 | 1 000 realistic entries (~27 KB each) | Incremental, 1 changed entry | ~199 ms |
 
-See [`docs/benchmarking.md`](docs/benchmarking.md#current-results-8-september-2026) for detailed results,
-measurement conditions, and reproduction commands. Timings vary by hardware and filesystem.
+See the [benchmarking guide](docs/benchmarking.md) for standalone build times, measurement conditions, and reproduction commands.
 
 ## Documentation
 
