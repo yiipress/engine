@@ -246,7 +246,6 @@ final class ConfigurationPackagingTest extends TestCase
         self::assertStringContainsString('buildroot/lib', $script);
         self::assertStringContainsString('highlighter.lib', $script);
         self::assertStringContainsString('$env:RUSTFLAGS = "-C target-feature=+crt-static"', $script);
-        self::assertStringContainsString('upx', $script);
         self::assertStringNotContainsString('opcache,openssl,phar', $script);
         self::assertStringContainsString('foreach ($directory in @("config", "src", "themes"))', $script);
         self::assertStringNotContainsString('"public"', $script);
@@ -265,7 +264,7 @@ final class ConfigurationPackagingTest extends TestCase
         self::assertStringContainsString('aarch64-apple-darwin', $script);
         self::assertStringContainsString('x86_64-apple-darwin', $script);
         self::assertStringContainsString('micro:combine', $script);
-        self::assertStringContainsString('wrappe --compression 16', $script);
+        self::assertStringNotContainsString('wrappe', $script);
         self::assertStringContainsString('APP_PATH="${WORK_PATH}/app"', $script);
         self::assertStringContainsString('pushd "$APP_PATH"', $script);
         self::assertStringContainsString('require_command "$command"', $script);
@@ -727,9 +726,8 @@ final class ConfigurationPackagingTest extends TestCase
             self::assertStringContainsString('build:php-micro', $script);
             self::assertStringContainsString('--dl-with-php=', $script);
             self::assertStringContainsString('--disable-opcache-jit', $script);
-            if ($path !== 'build/package-windows.ps1') {
-                self::assertStringContainsString('-Os', $script);
-            }
+            self::assertStringNotContainsString('--with-upx-pack', $script);
+            self::assertStringNotContainsString('-Os', $script);
             self::assertStringContainsString('micro:combine', $script);
             self::assertStringNotContainsString('--without-suggestions', $script);
             self::assertStringNotContainsString('install-pkg', $script);
