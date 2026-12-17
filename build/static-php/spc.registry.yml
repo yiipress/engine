@@ -1,0 +1,8 @@
+name: yiipress
+package:
+  config:
+    - extensions.yml
+  classes:
+    YiiPress\StaticBuild\Highlighter: Highlighter.php
+    YiiPress\StaticBuild\MdParser: MdParser.php
+    YiiPress\StaticBuild\Micro: Micro.php
