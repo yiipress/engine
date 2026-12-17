@@ -218,6 +218,7 @@ try {
             "build:php-micro",
             $StaticPhpExtensions,
             "--dl-with-php=${PhpVersion}",
+            "--disable-opcache-jit",
             "--with-upx-pack"
         )
     } catch {

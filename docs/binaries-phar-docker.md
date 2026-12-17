@@ -74,6 +74,8 @@ make package-distroless-push
 All three platforms use StaticPHP 3.0.1, pinned to the same commit. The packaging scripts
 run `spc build:php-micro` with PHP 8.5 and combine the result with the YiiPress PHAR.
 StaticPHP downloads the dependencies for this target and installs UPX for Linux and Windows.
+Standalone builds keep OPcache and omit its JIT compiler. Linux and macOS compile PHP
+and its C dependencies with `-Os` to reduce executable size.
 The macOS and Windows build directories include the toolchain revision so a previous
 checkout cannot silently override an upgrade.
 

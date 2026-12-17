@@ -726,6 +726,10 @@ final class ConfigurationPackagingTest extends TestCase
             self::assertStringContainsString('pin-dependencies.php', $script);
             self::assertStringContainsString('build:php-micro', $script);
             self::assertStringContainsString('--dl-with-php=', $script);
+            self::assertStringContainsString('--disable-opcache-jit', $script);
+            if ($path !== 'build/package-windows.ps1') {
+                self::assertStringContainsString('-Os', $script);
+            }
             self::assertStringContainsString('micro:combine', $script);
             self::assertStringNotContainsString('--without-suggestions', $script);
             self::assertStringNotContainsString('install-pkg', $script);

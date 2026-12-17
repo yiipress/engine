@@ -216,10 +216,11 @@ invoke cargo build --release --target "$CARGO_BUILD_TARGET"
 popd >/dev/null
 
 invoke php "${ROOT}/build/static-php/pin-dependencies.php"
+sed -i '' '/^SPC_DEFAULT_CFLAGS=/s/-O3/-Os/' config/env.ini
 mkdir -p buildroot/bin
 ln -sf "$(command -v pkg-config)" buildroot/bin/pkg-config
 invoke php bin/spc doctor --auto-fix
-if ! invoke php bin/spc build:php-micro "$STATIC_PHP_EXTENSIONS" --dl-with-php="${PHP_VERSION}"; then
+if ! invoke php bin/spc build:php-micro "$STATIC_PHP_EXTENSIONS" --dl-with-php="${PHP_VERSION}" --disable-opcache-jit; then
     write_log_tail "${STATIC_PHP_PATH}/log/spc.output.log"
     write_log_tail "${STATIC_PHP_PATH}/log/spc.shell.log"
     exit 1
