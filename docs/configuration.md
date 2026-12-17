@@ -241,7 +241,7 @@ return $name; // [!code focus]
 ````
 
 End a line with a space and a `//` or `#` suffix containing one marker. Use
-`[!code highlight]` to highlight a line, `[!code focus]` to dim the surrounding lines,
+`[!code highlight]` to highlight a line, `[!code focus]` to underline a line in the minimal theme,
 and `[!code ++]` or `[!code --]` to show additions or removals. The copy button keeps
 both added and removed lines and omits the markers and diff signs.
 

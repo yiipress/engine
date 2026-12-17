@@ -406,7 +406,6 @@ article h1 { font-size: 2rem; font-weight: 700; line-height: 1.25; margin-bottom
 }
 .code-line.highlighted { background: #eab30833; }
 .code-line.focused { box-shadow: inset 0 -2px #3985de; }
-.has-focused-lines:not(:hover, :focus-within) .code-line:not(.focused) { opacity: .6; }
 .code-line.added { background: #16a34a26; color: #16703a; }
 .code-line.removed { background: #dc262626; color: #b91c1c; }
 .code-line.added::before, .code-line.removed::before {
