@@ -2,6 +2,17 @@
 
 YiiPress uses [PHPBench](https://phpbench.readthedocs.io/) to track performance regressions.
 
+## Standalone build times
+
+The Linux x86-64 executable ran `yiipress build --no-cache --workers=2` on an AMD Ryzen 9 7950X.
+Median wall times include the Make wrapper, process startup, rendering, and file writes.
+Each workload had one warmup before the measured runs.
+
+| Site | Median build time | Runs |
+|---|---:|---:|
+| YiiPress documentation | 175 ms | 20 |
+| 1,000 realistic entries across three collections | 1.194 s | 10 |
+
 ## Generating benchmark data
 
 Generate 10,000 small test entries (default):

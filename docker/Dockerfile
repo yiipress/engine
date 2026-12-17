@@ -134,8 +134,7 @@ RUN --mount=type=cache,target=/tmp/composer-cache \
 
 FROM app-base AS static-package
 ARG PHP_VERSION=8.5
-ARG STATIC_PHP_CLI_REF=5b5861c366a0d94bc84002db7b3f46144b388fbb
-ARG STATIC_PHP_EXTENSIONS=ctype,filter,highlighter,inotify,mdparser,mbstring,opcache,pcntl,phar,xmlwriter,yaml
+ARG STATIC_PHP_CLI_REF=513f8928468453cca8231cc4d304656deee1724b
 ARG TARGETARCH
 ENV CARGO_HOME=/root/.cargo \
     RUSTUP_HOME=/usr/local/rustup \
@@ -155,6 +154,7 @@ RUN apt-get update \
         file \
         autopoint \
         flex \
+        gperf \
         git \
         gzip \
         libtool \
@@ -182,22 +182,26 @@ RUN --mount=type=cache,target=/tmp/composer-cache \
 RUN --mount=type=cache,target=/tmp/composer-cache \
     COMPOSER_CACHE_DIR=/tmp/composer-cache composer create-project --no-dev --no-progress --no-interaction yiipress/highlighter /opt/yiipress-highlighter
 RUN cd /opt/yiipress-highlighter && rustup target add x86_64-unknown-linux-musl
-COPY build/static-php/patch-extension-config.php /opt/patch-extension-config.php
-COPY build/static-php/patch-source-config.php /opt/patch-source-config.php
-COPY build/static-php/register-yiipress-highlighter.php /opt/register-yiipress-highlighter.php
+RUN --mount=type=cache,target=/static-php/downloads,sharing=locked \
+    mkdir -p buildroot/bin \
+    && ln -s /usr/bin/pkg-config buildroot/bin/pkg-config \
+    && bin/spc doctor --auto-fix
+COPY build/static-php /opt/static-php
+RUN php /opt/static-php/pin-dependencies.php
+# Cargo's cc crate passes a Rust target triple that Zig does not accept.
+ENV CC_x86_64_unknown_linux_musl=musl-gcc \
+    AR_x86_64_unknown_linux_musl=ar \
+    SPC_REGISTRIES=/opt/static-php/spc.registry.yml
 RUN mkdir -p /artifacts
+ARG STATIC_PHP_EXTENSIONS=ctype,filter,highlighter,inotify,mdparser,mbstring,opcache,pcntl,phar,xmlwriter,yaml,zlib
 RUN --mount=type=cache,target=/root/.cargo/git \
     --mount=type=cache,target=/root/.cargo/registry \
-    php /opt/patch-extension-config.php /static-php/config/ext.json \
-    && php /opt/patch-source-config.php /static-php/config/source.json /static-php/config/lib.json \
-    && bin/spc download --for-extensions="${STATIC_PHP_EXTENSIONS}" --with-php="${PHP_VERSION}" --without-suggestions \
-    && bin/spc install-pkg upx \
-    && mkdir -p buildroot/bin \
-    && ln -sf /usr/bin/pkg-config buildroot/bin/pkg-config \
-    && SPC_TOOLCHAIN='SPC\toolchain\MuslToolchain' SPC_TARGET=x86_64-linux-musl bin/spc doctor --auto-fix \
-    && (HIGHLIGHTER_VERSION="$(php -r '$package = "yiipress/highlighter"; $data = json_decode(file_get_contents("/tmp/static-yiipress-highlighter.json"), true, 512, JSON_THROW_ON_ERROR); foreach ($data["packages"][$package] as $release) { $version = $release["version"]; if (!preg_match("/(?:^dev-|dev$|alpha|beta|RC)/i", $version)) { echo $version; exit(0); } } exit(1);')" \
-        bin/spc build "${STATIC_PHP_EXTENSIONS}" --build-micro --with-micro-fake-cli --with-upx-pack -P /opt/register-yiipress-highlighter.php \
-        || (tail -n 200 /static-php/log/spc.shell.log && false))
+    --mount=type=cache,target=/root/.cache/zig \
+    --mount=type=cache,target=/opt/yiipress-highlighter/target \
+    --mount=type=cache,target=/static-php/downloads,sharing=locked \
+    (HIGHLIGHTER_VERSION="$(php -r '$package = "yiipress/highlighter"; $data = json_decode(file_get_contents("/tmp/static-yiipress-highlighter.json"), true, 512, JSON_THROW_ON_ERROR); foreach ($data["packages"][$package] as $release) { $version = $release["version"]; if (!preg_match("/(?:^dev-|dev$|alpha|beta|RC)/i", $version)) { echo $version; exit(0); } } exit(1);')" \
+        bin/spc build:php-micro "${STATIC_PHP_EXTENSIONS}" --dl-with-php="${PHP_VERSION}" --disable-opcache-jit --with-micro-fake-cli --with-upx-pack \
+        || (tail -n 200 log/spc.shell.log; exit 1))
 COPY --from=phar-builder /app/dist/yiipress.phar /artifacts/yiipress.phar
 RUN bin/spc micro:combine /artifacts/yiipress.phar -O /artifacts/yiipress \
     && chmod +x /artifacts/yiipress

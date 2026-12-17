@@ -1,8 +1,8 @@
 param(
     [string] $DistDir = "dist/windows-amd64",
     [string] $PhpVersion = "8.5",
-    [string] $StaticPhpCliRef = "5b5861c366a0d94bc84002db7b3f46144b388fbb",
-    [string] $StaticPhpExtensions = "ctype,filter,highlighter,mdparser,mbstring,opcache,phar,xmlwriter,yaml"
+    [string] $StaticPhpCliRef = "513f8928468453cca8231cc4d304656deee1724b",
+    [string] $StaticPhpExtensions = "ctype,filter,highlighter,mdparser,mbstring,opcache,phar,xmlwriter,yaml,zlib"
 )
 
 $ErrorActionPreference = "Stop"
@@ -12,7 +12,7 @@ $root = (Resolve-Path (Join-Path $PSScriptRoot "..")).Path
 $distPath = Join-Path $root $DistDir
 $workPath = Join-Path $root "runtime/package-windows"
 $appPath = Join-Path $workPath "app"
-$staticPhpPath = Join-Path $workPath "static-php-cli"
+$staticPhpPath = Join-Path $workPath "static-php-v3/$($StaticPhpCliRef.Substring(0, [Math]::Min(12, $StaticPhpCliRef.Length)))"
 $mdparserPath = Join-Path $workPath "mdparser"
 $highlighterPath = Join-Path $workPath "yiipress-highlighter"
 $pharPath = Join-Path $workPath "yiipress.phar"
@@ -190,7 +190,8 @@ try {
     $env:HIGHLIGHTER_SOURCE = $highlighterPath
     $env:MDPARSER_SOURCE = $mdparserPath
     $env:HIGHLIGHTER_VERSION = Get-PackagistLatestStableVersion "yiipress/highlighter"
-    $env:YIIPRESS_STATIC_INCLUDE_PROCESS_EXTENSIONS = "0"
+    # StaticPHP splits registry paths on colons, including Windows drive letters.
+    $env:SPC_REGISTRIES = Resolve-Path (Join-Path $root "build/static-php/spc.registry.yml") -Relative
     $env:RUSTFLAGS = "-C target-feature=+crt-static"
 
     Push-Location $highlighterPath
@@ -201,21 +202,10 @@ try {
         Pop-Location
     }
 
-    Invoke-NativeCommand "php" @((Join-Path $root "build/static-php/patch-extension-config.php"), "config/ext.json")
-    Invoke-NativeCommand "php" @(
-        (Join-Path $root "build/static-php/patch-source-config.php"),
-        "config/source.json",
-        "config/lib.json"
-    )
-    Invoke-NativeCommand "php" @(
-        "bin/spc",
-        "download",
-        "--for-extensions=${StaticPhpExtensions}",
-        "--with-php=${PhpVersion}",
-        "--without-suggestions"
-    )
+    Invoke-NativeCommand "php" @((Join-Path $root "build/static-php/pin-dependencies.php"))
     Invoke-NativeCommand "php" @("bin/spc", "doctor", "--auto-fix")
-    Invoke-NativeCommand "php" @("bin/spc", "install-pkg", "upx")
+    # Keep MSVC's link.exe ahead of MSYS2's link.exe when StaticPHP initializes PATH.
+    $env:PATH += ";$staticPhpPath\pkgroot\x86_64-windows\msys2-build-essentials\msys64\usr\bin"
     $buildrootLibraryPath = Join-Path $staticPhpPath "buildroot/lib"
     New-Item -ItemType Directory -Force -Path $buildrootLibraryPath | Out-Null
     Copy-Item `
@@ -225,12 +215,11 @@ try {
     try {
         Invoke-NativeCommand "php" @(
             "bin/spc",
-            "build",
+            "build:php-micro",
             $StaticPhpExtensions,
-            "--build-micro",
-            "--with-upx-pack",
-            "-P",
-            (Join-Path $root "build/static-php/register-yiipress-highlighter.php")
+            "--dl-with-php=${PhpVersion}",
+            "--disable-opcache-jit",
+            "--with-upx-pack"
         )
     } catch {
         Write-LogTail (Join-Path $staticPhpPath "log/spc.output.log")
