@@ -2,6 +2,28 @@
 
 YiiPress uses [PHPBench](https://phpbench.readthedocs.io/) to track performance regressions.
 
+## Standalone build times
+
+The Linux x86-64 executable built with StaticPHP 3.0.1 reduced median build time by 26.8% for the
+YiiPress documentation and 9.5% for a larger site. All runs used the same AMD Ryzen 9 7950X machine.
+
+| Site | StaticPHP 2 | StaticPHP 3.0.1 | Time saved | Runs per executable |
+|---|---:|---:|---:|---:|
+| YiiPress documentation | 239 ms | 175 ms | 26.8% | 20 |
+| 1,000 realistic entries across three collections | 1,320 ms | 1,194 ms | 9.5% | 10 |
+
+The [packaging comparison](https://github.com/yiipress/engine/pull/223#issuecomment-7809010285) used
+the [previous executable](https://github.com/yiipress/engine/actions/runs/49563925393) (`3060bac`) and
+the [StaticPHP 3 executable](https://github.com/yiipress/engine/actions/runs/50169333202) (`a1cef65`).
+See [standalone executable sizes](binaries-phar-docker.md#standalone-executable-sizes) for all three platforms.
+
+Each executable ran `yiipress build --no-cache --workers=2` on the same inputs, first with the repository's
+`docs/` directory and then with content from `make bench-generate-realistic`. Each workload had one warmup
+per executable. The run order alternated between executables. Wall time included the Make wrapper,
+process startup, rendering, and writing the output files.
+
+The Docker benchmarks below use PHPBench and different worker counts. Compare times within each table.
+
 ## Generating benchmark data
 
 Generate 10,000 small test entries (default):
