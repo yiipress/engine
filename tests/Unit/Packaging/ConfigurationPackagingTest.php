@@ -255,6 +255,9 @@ final class ConfigurationPackagingTest extends TestCase
         self::assertStringContainsString('upx', $script);
         self::assertStringNotContainsString('opcache,openssl,phar', $script);
         self::assertStringContainsString('foreach ($directory in @("config", "packages", "src", "themes"))', $script);
+        self::assertStringContainsString('Join-Path $appPath "vendor/yiipress/plugin-api"', $script);
+        self::assertStringContainsString('[IO.FileAttributes]::ReparsePoint', $script);
+        self::assertStringContainsString('Remove-Item $installedApi -Recurse -Force', $script);
         self::assertStringNotContainsString('"public"', $script);
     }
 
@@ -295,6 +298,9 @@ final class ConfigurationPackagingTest extends TestCase
         self::assertStringContainsString('chmod +x "$BIN_PATH"', $script);
         self::assertStringNotContainsString('opcache,openssl,pcntl', $script);
         self::assertStringContainsString('for directory in config packages src themes; do', $script);
+        self::assertStringContainsString('installed_api="${APP_PATH}/vendor/yiipress/plugin-api"', $script);
+        self::assertStringContainsString('[ ! -L "$installed_api" ]', $script);
+        self::assertStringContainsString('rm -rf "$installed_api"', $script);
         self::assertStringNotContainsString('config public src themes', $script);
     }
 

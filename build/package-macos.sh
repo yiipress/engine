@@ -163,6 +163,12 @@ cp "${ROOT}/yii" "${APP_PATH}/yii"
 cp "${ROOT}/composer.json" "${APP_PATH}/composer.json"
 cp "${ROOT}/composer.lock" "${APP_PATH}/composer.lock"
 
+# Composer keeps mirrored path packages when the lock file is unchanged.
+installed_api="${APP_PATH}/vendor/yiipress/plugin-api"
+if [ -d "$installed_api" ] && [ ! -L "$installed_api" ]; then
+    rm -rf "$installed_api"
+fi
+
 pushd "$APP_PATH" >/dev/null
 invoke composer install \
     --no-dev \

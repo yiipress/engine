@@ -127,6 +127,12 @@ Copy-Item (Join-Path $root "yii") (Join-Path $appPath "yii") -Force
 Copy-Item (Join-Path $root "composer.json") (Join-Path $appPath "composer.json") -Force
 Copy-Item (Join-Path $root "composer.lock") (Join-Path $appPath "composer.lock") -Force
 
+# Composer keeps mirrored path packages when the lock file is unchanged.
+$installedApi = Join-Path $appPath "vendor/yiipress/plugin-api"
+if ((Test-Path $installedApi) -and !((Get-Item $installedApi).Attributes -band [IO.FileAttributes]::ReparsePoint)) {
+    Remove-Item $installedApi -Recurse -Force
+}
+
 Push-Location $appPath
 try {
     Invoke-NativeCommand "composer" @(
