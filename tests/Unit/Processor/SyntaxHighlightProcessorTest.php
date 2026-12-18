@@ -136,6 +136,15 @@ MD;
         assertStringContainsString('aria-label="Line 4, highlighted"', $result);
     }
 
+    public function testNonBreakingSpaceBeforeMarkerIsRemovedAsOneCharacter(): void
+    {
+        $html = '<pre><code class="language-php">' . "echo 1;\u{00A0}// [!code ++]</code></pre>";
+        $result = new SyntaxHighlightProcessor(new Highlighter())->process($html, $this->createEntry());
+
+        assertStringContainsString('class="code-line added"', $result);
+        assertSame('PHPecho 1;', strip_tags($result));
+    }
+
     public function testEscapedMarkerSuffixesStayLiteralInNowdocs(): void
     {
         $markdown = <<<'MD'

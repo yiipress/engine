@@ -37,7 +37,7 @@ final class CodeLineAnnotations
         $unescaped = false;
         foreach ($lines as $index => $line) {
             if (!preg_match(
-                '~(?:^|\h+)(?://|#)\h*(\\\\?)\[!code (highlight|focus|\+\+|--)\]\h*$~D',
+                '~(?:^|\h+)(?://|#)\h*(\\\\?)\[!code (highlight|focus|\+\+|--)\]\h*$~Du',
                 $line,
                 $match,
                 PREG_OFFSET_CAPTURE,
