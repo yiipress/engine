@@ -18,6 +18,9 @@ use function strtoupper;
 
 final class SyntaxHighlightProcessor implements ContentProcessorInterface, SiteConfigAwareProcessorInterface
 {
+    /** Bump when the generated code block markup changes. */
+    public const int OUTPUT_VERSION = 1;
+
     private const string LINE_RANGE = '[1-9]\d*(?:-[1-9]\d*)?';
 
     private string $theme = '';

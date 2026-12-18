@@ -56,6 +56,7 @@ use YiiPress\Hook\BuildStartedEvent;
 use YiiPress\I18n\UiText;
 use YiiPress\Processor\ContentProcessorPipeline;
 use YiiPress\Processor\ProjectProcessorConfigurator;
+use YiiPress\Processor\SyntaxHighlightProcessor;
 use YiiPress\RuntimePaths;
 use DateTimeImmutable;
 use FilesystemIterator;
@@ -251,14 +252,15 @@ final class BuildCommand extends Command
         $themeAssetMappings = $themeAssetCopier->mappings($this->themeRegistry);
         $pipelineAssetMappings = $this->contentPipeline->collectAssetFiles();
         $allAssetMappings = $contentAssetMappings + $themeAssetMappings + $pipelineAssetMappings;
-        $mdParserVersion = (string) phpversion('mdparser');
+        $rendererVersion = phpversion('mdparser') . ':' . phpversion('highlighter')
+            . ':' . SyntaxHighlightProcessor::OUTPUT_VERSION;
         $sharedScope = [
             $contentDir,
             $siteConfig,
             $includeDrafts,
             $includeFuture,
             $this->templateResolver->templateDirs(),
-            $mdParserVersion,
+            $rendererVersion,
         ];
         $sharedOutputs = (!$dryRun && !$noWrite)
             ? new SharedOutputCache(RuntimePaths::cachePath($rootPath) . '/shared-output-' . hash('xxh128', $outputDir) . '.json', $outputDir)
@@ -658,7 +660,7 @@ final class BuildCommand extends Command
             $cache = null;
             if (!$noCache && !$noWrite && !$rebuildEntryDependencies) {
                 $cacheDir = RuntimePaths::cachePath($rootPath) . '/build';
-                $cache = new BuildCache($cacheDir, $this->templateResolver->templateDirs(), $mdParserVersion);
+                $cache = new BuildCache($cacheDir, $this->templateResolver->templateDirs(), $rendererVersion);
             }
 
             $recordedSources = $manifest?->entries() ?? [];
