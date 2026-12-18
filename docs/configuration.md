@@ -249,6 +249,7 @@ YiiPress recognizes these suffixes in any language, including inside multiline s
 To display and copy a literal suffix such as `hello // [!code ++]`, write `hello // \[!code ++]`.
 YiiPress removes the escape backslash and leaves the marker text intact.
 
+The site theme sets the line colors. Changing `highlight_theme` changes syntax colors only.
 Custom themes can style `.code-line` with the `.highlighted`, `.focused`, `.added`,
 and `.removed` classes. A block with focused lines has `pre.has-focused-lines`.
 

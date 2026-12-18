@@ -174,6 +174,23 @@ final class MinimalThemeAssetsTest extends TestCase
         );
     }
 
+    public function testAnnotatedLinesIncludeBothCodeBlockGutters(): void
+    {
+        $css = file_get_contents(dirname(__DIR__, 3) . '/themes/minimal/assets/style.css');
+
+        self::assertNotFalse($css);
+        self::assertMatchesRegularExpression(
+            '/\.code-block pre:has\(> code > \.code-line\)\s*\{[^}]*padding-inline: 0;/',
+            $css,
+        );
+        self::assertSame(1, preg_match('/\.code-line \{(?<rule>[^}]*)}/', $css, $matches));
+        assertStringContainsString('width: 100%;', $matches['rule']);
+        assertStringContainsString(
+            'padding-inline: 1.25rem calc(var(--code-language-label-width) + 1.5rem);',
+            $matches['rule'],
+        );
+    }
+
     public function testCodeLanguageLabelMatchesCodeBlock(): void
     {
         $css = file_get_contents(dirname(__DIR__, 3) . '/themes/minimal/assets/style.css');
