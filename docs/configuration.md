@@ -226,6 +226,8 @@ so they do not overlap the first line of code. Highlighted code remains readable
 switch between the light and dark color schemes. Custom themes can use `data-language` and
 `.code-language-label` without parsing the highlighted code.
 
+See [Annotating code lines](plugins.md#annotating-code-lines) for line highlights, focus, and diffs.
+
 ### Assets
 
 Asset fingerprinting is enabled by default. Disable it in `content/config.yaml` if needed:

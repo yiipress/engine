@@ -72,6 +72,33 @@ identifier in a surrounding `<div class="code-block" data-language="php">` and e
 The bundled `minimal` theme displays the language label and adds a client-side **Copy** button to
 rendered code blocks. Unlabeled blocks remain unchanged and still receive a copy button.
 
+#### Annotating code lines
+
+Attach line numbers to the language with no space. For example, `php{1,4-6}` highlights
+line 1 and lines 4 through 6. Counting starts at 1 and includes blank lines.
+
+````
+```php{1}
+$name = 'YiiPress';
+echo 'Hello'; // [!code --]
+echo "Hello, $name"; // [!code ++]
+return $name; // [!code focus]
+```
+````
+
+End a line with a space and a `//` or `#` suffix containing one marker. Use
+`[!code highlight]` to highlight a line, `[!code focus]` to underline a line in the minimal theme,
+and `[!code ++]` or `[!code --]` to show additions or removals. The copy button keeps
+both added and removed lines and omits the markers and diff signs.
+
+YiiPress recognizes these suffixes in any language, including inside multiline strings.
+To display and copy a literal suffix such as `hello // [!code ++]`, write `hello // \[!code ++]`.
+YiiPress removes the escape backslash and leaves the marker text intact.
+
+The site theme sets the line colors. Changing `highlight_theme` changes syntax colors only.
+Custom themes can style `.code-line` with the `.highlighted`, `.focused`, `.added`,
+and `.removed` classes. A block with focused lines has `pre.has-focused-lines`.
+
 ## LaTeX math
 
 When `markdown.latex_math` is enabled, mdparser emits math spans as `<span class="math">` elements. Display math adds the `display` class. YiiPress detects those elements and injects KaTeX rendering assets only on pages that contain math.

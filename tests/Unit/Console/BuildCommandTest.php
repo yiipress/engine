@@ -1685,6 +1685,33 @@ PHP,
         assertStringContainsString('No changes detected', $unchanged['output']);
     }
 
+    public function testBuildRefreshesCodeBlocksFromParserOnlyCache(): void
+    {
+        $contentDir = $this->createMinimalContent([
+            'about.md' => "---\ntitle: About\n---\n\n```php\necho 1; // [!code ++]\n```\n",
+        ]);
+        $options = '--workers=1';
+        $this->runBuild($contentDir, $options);
+
+        $path = $this->outputDir . '/about/index.html';
+        file_put_contents($path, '<pre>echo 1; // [!code ++]</pre>');
+        $rootPath = dirname(__DIR__, 3);
+        $sharedOutputPath = RuntimePaths::cachePath($rootPath)
+            . '/shared-output-' . hash('xxh128', $this->outputDir) . '.json';
+        $cache = json_decode((string) file_get_contents($sharedOutputPath), true, 512, JSON_THROW_ON_ERROR);
+        $cache['scope'] = hash('xxh128', serialize([
+            $contentDir, new ContentParser()->parseSiteConfig($contentDir), false, false, [$rootPath . '/themes/minimal'],
+            (string) phpversion('mdparser'),
+        ]));
+        file_put_contents($sharedOutputPath, json_encode($cache, JSON_THROW_ON_ERROR));
+
+        $this->runBuild($contentDir, $options);
+        assertStringContainsString('class="code-line added"', (string) file_get_contents($path));
+        $unchanged = $this->runBuildResult($contentDir, $options);
+        assertSame(0, $unchanged['exitCode'], $unchanged['output']);
+        assertStringContainsString('No changes detected', $unchanged['output']);
+    }
+
     public function testBuildRemovesProcessorOutputsFromLegacyCache(): void
     {
         $contentDir = $this->createMinimalContent([
