@@ -4,7 +4,7 @@
         "Read more about it at https://getcomposer.org/doc/01-basic-usage.md#installing-dependencies",
         "This file is @generated automatically"
     ],
-    "content-hash": "d2787757b52e80797b17dff7de454623",
+    "content-hash": "dd9a6f707b857753d5055d0607f0cda5",
     "packages": [
         {
             "name": "alexkart/curl-builder",
@@ -1893,6 +1893,79 @@
                 }
             ],
             "time": "2026-12-09T11:01:32+00:00"
+        },
+        {
+            "name": "yiipress/plugin-api",
+            "version": "dev-master",
+            "source": {
+                "type": "git",
+                "url": "https://github.com/yiipress/plugin-api.git",
+                "reference": "0633ead1f402e35c06748a1f2152ee2ad1f5c9ed"
+            },
+            "dist": {
+                "type": "zip",
+                "url": "https://api.github.com/repos/yiipress/plugin-api/zipball/0633ead1f402e35c06748a1f2152ee2ad1f5c9ed",
+                "reference": "0633ead1f402e35c06748a1f2152ee2ad1f5c9ed",
+                "shasum": ""
+            },
+            "require": {
+                "ext-mbstring": "*",
+                "php": "^8.5"
+            },
+            "require-dev": {
+                "friendsofphp/php-cs-fixer": "^3.95.1",
+                "infection/infection": "^0.35.8",
+                "phpstan/phpstan": "^2.1",
+                "phpunit/phpunit": "^13.4.3",
+                "rector/rector": "^2.8.3",
+                "shipmonk/composer-dependency-analyser": "^1.8.4"
+            },
+            "default-branch": true,
+            "type": "library",
+            "autoload": {
+                "psr-4": {
+                    "YiiPress\\": "src/"
+                }
+            },
+            "autoload-dev": {
+                "psr-4": {
+                    "YiiPress\\Tests\\": "tests/"
+                }
+            },
+            "scripts": {
+                "test": [
+                    "phpunit"
+                ],
+                "phpstan": [
+                    "phpstan analyse"
+                ],
+                "check-dependencies": [
+                    "composer-dependency-analyser"
+                ],
+                "format": [
+                    "rector process",
+                    "php-cs-fixer fix"
+                ],
+                "mutation": [
+                    "infection --threads=max --min-covered-msi=70"
+                ]
+            },
+            "license": [
+                "BSD-3-Clause"
+            ],
+            "description": "Content processor interfaces and their input models for YiiPress",
+            "keywords": [
+                "content-processor",
+                "php",
+                "plugin",
+                "static-site-generator",
+                "yiipress"
+            ],
+            "support": {
+                "issues": "https://github.com/yiipress/plugin-api/issues",
+                "source": "https://github.com/yiipress/plugin-api"
+            },
+            "time": "2026-12-18T13:53:56+00:00"
         },
         {
             "name": "yiisoft/arrays",
@@ -8817,7 +8890,9 @@
     ],
     "aliases": [],
     "minimum-stability": "stable",
-    "stability-flags": {},
+    "stability-flags": {
+        "yiipress/plugin-api": 20
+    },
     "prefer-stable": false,
     "prefer-lowest": false,
     "platform": {
@@ -8835,5 +8910,5 @@
     "platform-dev": {
         "ext-posix": "*"
     },
-    "plugin-api-version": "2.9.0"
+    "plugin-api-version": "2.11.0"
 }

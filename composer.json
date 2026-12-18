@@ -32,6 +32,12 @@
         ],
         "test": "phpunit"
     },
+    "repositories": [
+        {
+            "type": "vcs",
+            "url": "https://github.com/yiipress/plugin-api"
+        }
+    ],
     "require": {
         "php": "^8.5",
         "ext-ctype": "*",
@@ -72,7 +78,8 @@
         "yiisoft/yii-event": "^2.2",
         "yiisoft/yii-http": "^1.1.1",
         "yiisoft/yii-runner": "^2.2.1",
-        "yiisoft/yii-runner-http": "^3.2.1"
+        "yiisoft/yii-runner-http": "^3.2.1",
+        "yiipress/plugin-api": "dev-master"
     },
     "require-dev": {
         "ext-posix": "*",
