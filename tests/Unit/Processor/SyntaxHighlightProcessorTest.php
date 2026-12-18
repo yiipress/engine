@@ -125,6 +125,17 @@ MD;
         );
     }
 
+    public function testLongRangeListHighlightsThroughTheLastRange(): void
+    {
+        $ranges = str_repeat('1-2,', 16_000) . '4';
+        $html = '<pre><code class="language-php{' . $ranges . '}">' . "echo 1;\necho 2;\necho 3;\necho 4;</code></pre>";
+
+        $result = new SyntaxHighlightProcessor(new Highlighter())->process($html, $this->createEntry());
+
+        assertSame(3, substr_count($result, 'class="code-line highlighted"'));
+        assertStringContainsString('aria-label="Line 4, highlighted"', $result);
+    }
+
     public function testEscapedMarkerSuffixesStayLiteralInNowdocs(): void
     {
         $markdown = <<<'MD'

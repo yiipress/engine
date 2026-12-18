@@ -49,7 +49,7 @@ final class SyntaxHighlightProcessor implements ContentProcessorInterface, SiteC
     {
         return preg_replace_callback(
             '~<pre><code class=[^a-zA-Z0-9]*language-([a-zA-Z0-9_+.#-]+)'
-            . '(?:\{(' . self::LINE_RANGE . '(?:,' . self::LINE_RANGE . ')*)\})?'
+            . '(?:\{(' . self::LINE_RANGE . '(?:,' . self::LINE_RANGE . ')*+)\})?'
             . '[^>]*>(.*?)</code></pre>~s',
             function (array $matches): string {
                 $language = strtolower($matches[1]);
