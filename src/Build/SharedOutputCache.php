@@ -14,7 +14,7 @@ use YiiPress\Content\Model\Entry;
 final class SharedOutputCache
 {
     // Rebuild older output trees that may contain published project processor sources.
-    private const int VERSION = 2;
+    private const int VERSION = 3;
     /** @var array<string, string> */
     private array $previous = [];
     /** @var array<string, string> */

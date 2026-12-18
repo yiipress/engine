@@ -10,6 +10,10 @@ use PhpBench\Attributes\BeforeMethods;
 use PhpBench\Attributes\Iterations;
 use PhpBench\Attributes\Revs;
 use PhpBench\Attributes\Warmup;
+use Psr\EventDispatcher\EventDispatcherInterface;
+use YiiPress\Content\Parser\SiteConfigParser;
+use YiiPress\Hook\ProjectEventDispatcher;
+use YiiPress\Hook\RenderFinishedEvent;
 use YiiPress\Content\Model\Entry;
 use YiiPress\Content\Model\ProcessorConfig;
 use YiiPress\Processor\ContentProcessorPipeline;
@@ -24,6 +28,8 @@ final class ProjectProcessorBench
 {
     private string $contentDir;
     private Entry $entry;
+    private EventDispatcherInterface $dispatcher;
+    private RenderFinishedEvent $event;
     private ContentProcessorPipeline $pipeline;
 
     public function setUp(): void
@@ -60,6 +66,31 @@ final class ProjectProcessorBench
             bodyLength: 0,
         );
 
+        mkdir($this->contentDir . '/lifecycle-plugins');
+        file_put_contents(
+            $this->contentDir . '/lifecycle-plugins/badge.php',
+            <<<'PHP'
+<?php
+use YiiPress\Hook\RenderFinishedEvent;
+
+return [
+    'version' => 1,
+    'listeners' => [
+        RenderFinishedEvent::class => static function (RenderFinishedEvent $event): void {
+            $event->setHtml($event->html());
+        },
+    ],
+];
+PHP,
+        );
+        $this->dispatcher = ProjectEventDispatcher::load($this->contentDir, ['badge.php'], null);
+        $this->event = new RenderFinishedEvent(
+            new SiteConfigParser()->parse($this->contentDir . '/config.yaml'),
+            $this->entry,
+            '/post/',
+            '<p>Page</p>',
+        );
+
         $processors = (new ProjectProcessorLoader($this->contentDir, $this->contentDir . '/config.yaml'))
             ->load(new ProcessorConfig());
         $this->pipeline = new ContentProcessorPipeline(
@@ -81,6 +112,14 @@ final class ProjectProcessorBench
     public function benchProcessProjectProcessor(): void
     {
         $this->pipeline->process('Status: [badge]', $this->entry);
+    }
+
+    #[Revs(100_000)]
+    #[Iterations(3)]
+    #[Warmup(1)]
+    public function benchProjectLifecycleListener(): void
+    {
+        $this->dispatcher->dispatch($this->event);
     }
 
     private function removeDir(string $path): void

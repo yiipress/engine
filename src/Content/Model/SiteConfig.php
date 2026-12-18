@@ -10,6 +10,7 @@ final readonly class SiteConfig
      * @param list<string> $taxonomies
      * @param array<string, mixed> $params
      * @param array<string, mixed> $data
+     * @param list<string> $lifecyclePlugins
      * @param list<SiteIcon> $icons
      */
     public function __construct(
@@ -43,6 +44,7 @@ final readonly class SiteConfig
         public array $data = [],
         public ProcessorConfig $processors = new ProcessorConfig(),
         public array $icons = [],
+        public array $lifecyclePlugins = [],
     ) {}
 
     public function searchResults(): int

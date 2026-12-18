@@ -132,6 +132,7 @@
 - [x] UI language selector independent from content language, remembered client-side
 - [x] Search as a plugin
 - [x] Hooks / events system (before build, after build, before render, after render) for plugin architecture
+- [x] Explicit registration of project lifecycle plugins for build and render hooks
 
 
 ## Priority 9: Data importers
