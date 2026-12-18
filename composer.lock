@@ -4,7 +4,7 @@
         "Read more about it at https://getcomposer.org/doc/01-basic-usage.md#installing-dependencies",
         "This file is @generated automatically"
     ],
-    "content-hash": "46963e6eb935f7a2f3efecf09567b1da",
+    "content-hash": "dd9a6f707b857753d5055d0607f0cda5",
     "packages": [
         {
             "name": "alexkart/curl-builder",
@@ -1896,16 +1896,16 @@
         },
         {
             "name": "yiipress/plugin-api",
-            "version": "dev-main",
+            "version": "dev-master",
             "source": {
                 "type": "git",
                 "url": "https://github.com/yiipress/plugin-api.git",
-                "reference": "44dbc5a364a8534a55ae7d0c7f4bc4425bdc5b01"
+                "reference": "0633ead1f402e35c06748a1f2152ee2ad1f5c9ed"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/yiipress/plugin-api/zipball/44dbc5a364a8534a55ae7d0c7f4bc4425bdc5b01",
-                "reference": "44dbc5a364a8534a55ae7d0c7f4bc4425bdc5b01",
+                "url": "https://api.github.com/repos/yiipress/plugin-api/zipball/0633ead1f402e35c06748a1f2152ee2ad1f5c9ed",
+                "reference": "0633ead1f402e35c06748a1f2152ee2ad1f5c9ed",
                 "shasum": ""
             },
             "require": {
@@ -1913,7 +1913,12 @@
                 "php": "^8.5"
             },
             "require-dev": {
-                "phpunit/phpunit": "^13.4.3"
+                "friendsofphp/php-cs-fixer": "^3.95.1",
+                "infection/infection": "^0.35.8",
+                "phpstan/phpstan": "^2.1",
+                "phpunit/phpunit": "^13.4.3",
+                "rector/rector": "^2.8.3",
+                "shipmonk/composer-dependency-analyser": "^1.8.4"
             },
             "default-branch": true,
             "type": "library",
@@ -1922,20 +1927,45 @@
                     "YiiPress\\": "src/"
                 }
             },
+            "autoload-dev": {
+                "psr-4": {
+                    "YiiPress\\Tests\\": "tests/"
+                }
+            },
             "scripts": {
                 "test": [
-                    "phpunit --bootstrap vendor/autoload.php --do-not-record-test-run-history tests"
+                    "phpunit"
+                ],
+                "phpstan": [
+                    "phpstan analyse"
+                ],
+                "check-dependencies": [
+                    "composer-dependency-analyser"
+                ],
+                "format": [
+                    "rector process",
+                    "php-cs-fixer fix"
+                ],
+                "mutation": [
+                    "infection --threads=max --min-covered-msi=70"
                 ]
             },
             "license": [
                 "BSD-3-Clause"
             ],
             "description": "Content processor interfaces and their input models for YiiPress",
+            "keywords": [
+                "content-processor",
+                "php",
+                "plugin",
+                "static-site-generator",
+                "yiipress"
+            ],
             "support": {
-                "source": "https://github.com/yiipress/plugin-api/tree/main",
-                "issues": "https://github.com/yiipress/plugin-api/issues"
+                "issues": "https://github.com/yiipress/plugin-api/issues",
+                "source": "https://github.com/yiipress/plugin-api"
             },
-            "time": "2026-12-18T13:46:13+00:00"
+            "time": "2026-12-18T13:53:56+00:00"
         },
         {
             "name": "yiisoft/arrays",

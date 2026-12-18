@@ -79,7 +79,7 @@
         "yiisoft/yii-http": "^1.1.1",
         "yiisoft/yii-runner": "^2.2.1",
         "yiisoft/yii-runner-http": "^3.2.1",
-        "yiipress/plugin-api": "dev-main"
+        "yiipress/plugin-api": "dev-master"
     },
     "require-dev": {
         "ext-posix": "*",
