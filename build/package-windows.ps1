@@ -115,7 +115,7 @@ if (Test-Path $legacyDistPharPath) {
 }
 
 New-Item -ItemType Directory -Force -Path $appPath | Out-Null
-foreach ($directory in @("config", "packages", "src", "themes")) {
+foreach ($directory in @("config", "src", "themes")) {
     Copy-CleanPath (Join-Path $root $directory) (Join-Path $appPath $directory)
 }
 New-Item -ItemType Directory -Force -Path (Join-Path $appPath "build") | Out-Null
@@ -126,12 +126,6 @@ Copy-Item (Join-Path $root "build/PhpDocStripper.php") (Join-Path $appPath "buil
 Copy-Item (Join-Path $root "yii") (Join-Path $appPath "yii") -Force
 Copy-Item (Join-Path $root "composer.json") (Join-Path $appPath "composer.json") -Force
 Copy-Item (Join-Path $root "composer.lock") (Join-Path $appPath "composer.lock") -Force
-
-# Composer keeps mirrored path packages when the lock file is unchanged.
-$installedApi = Join-Path $appPath "vendor/yiipress/plugin-api"
-if ((Test-Path $installedApi) -and !((Get-Item $installedApi).Attributes -band [IO.FileAttributes]::ReparsePoint)) {
-    Remove-Item $installedApi -Recurse -Force
-}
 
 Push-Location $appPath
 try {

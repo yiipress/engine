@@ -8,8 +8,6 @@ use Composer\Autoload\ClassLoader;
 use Composer\InstalledVersions;
 use PHPUnit\Framework\TestCase;
 use ReflectionClass;
-use YiiPress\Build\PharArchiveValidator;
-use Yiisoft\Files\FileHelper;
 use YiiPress\Content\Model\Entry;
 use YiiPress\Content\Model\SiteConfig;
 use YiiPress\Processor\AssetProcessorInterface;
@@ -42,42 +40,6 @@ final class PluginApiTest extends TestCase
             $file = $loader->findFile($class);
             self::assertNotFalse($file, $class);
             self::assertSame(realpath($file), new ReflectionClass($class)->getFileName());
-        }
-    }
-
-    public function testPharIncludesPluginApiWithoutTraversingComposerJunctions(): void
-    {
-        $root = sys_get_temp_dir() . '/yiipress-plugin-api-' . uniqid();
-        $project = dirname(__DIR__, 3);
-        try {
-            foreach (['build', 'src', 'themes', 'vendor/yiipress/plugin-api'] as $directory) {
-                FileHelper::ensureDirectory("$root/$directory");
-            }
-            foreach (['package-phar', 'PharArchiveFilter', 'PharArchiveValidator', 'PhpDocStripper'] as $script) {
-                copy("$project/build/$script.php", "$root/build/$script.php");
-            }
-            touch("$root/yii");
-            foreach (PharArchiveValidator::REQUIRED_PATHS as $path) {
-                $source = str_replace('vendor/yiipress/plugin-api/', 'packages/plugin-api/', $path);
-                FileHelper::ensureDirectory(dirname("$root/$source"));
-                file_put_contents("$root/$source", $source);
-            }
-
-            $archive = "$root/test.phar";
-            exec(
-                escapeshellarg(PHP_BINARY) . ' -d phar.readonly=0 ' . escapeshellarg("$root/build/package-phar.php")
-                . ' ' . escapeshellarg($archive) . ' 2>&1',
-                $output,
-                $status,
-            );
-            self::assertSame(0, $status, implode("\n", $output));
-            $path = 'src/Processor/ContentProcessorInterface.php';
-            self::assertSame(
-                "packages/plugin-api/$path",
-                file_get_contents("phar://$archive/vendor/yiipress/plugin-api/$path"),
-            );
-        } finally {
-            FileHelper::removeDirectory($root);
         }
     }
 }

@@ -99,7 +99,6 @@ COPY --from=composer /composer /usr/bin/composer
 WORKDIR /app
 COPY config /app/config
 COPY src /app/src
-COPY packages/plugin-api /app/packages/plugin-api
 COPY themes /app/themes
 COPY yii composer.json composer.lock /app/
 RUN --mount=type=cache,target=/tmp/composer-cache \
@@ -126,7 +125,6 @@ COPY --from=composer /composer /usr/bin/composer
 WORKDIR /app
 COPY config /app/config
 COPY src /app/src
-COPY packages/plugin-api /app/packages/plugin-api
 COPY themes /app/themes
 COPY build/package-phar.php build/PharArchiveFilter.php build/PharArchiveValidator.php build/PhpDocStripper.php /app/build/
 COPY yii composer.json composer.lock /app/

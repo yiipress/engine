@@ -151,7 +151,7 @@ mkdir -p "$DIST_PATH" "$WORK_PATH"
 rm -f "${DIST_PATH}/yiipress.phar"
 
 mkdir -p "$APP_PATH"
-for directory in config packages src themes; do
+for directory in config src themes; do
     copy_clean_path "${ROOT}/${directory}" "${APP_PATH}/${directory}"
 done
 mkdir -p "${APP_PATH}/build"
@@ -162,12 +162,6 @@ cp "${ROOT}/build/PhpDocStripper.php" "${APP_PATH}/build/PhpDocStripper.php"
 cp "${ROOT}/yii" "${APP_PATH}/yii"
 cp "${ROOT}/composer.json" "${APP_PATH}/composer.json"
 cp "${ROOT}/composer.lock" "${APP_PATH}/composer.lock"
-
-# Composer keeps mirrored path packages when the lock file is unchanged.
-installed_api="${APP_PATH}/vendor/yiipress/plugin-api"
-if [ -d "$installed_api" ] && [ ! -L "$installed_api" ]; then
-    rm -rf "$installed_api"
-fi
 
 pushd "$APP_PATH" >/dev/null
 invoke composer install \

@@ -4,7 +4,6 @@ on:
   pull_request:
     paths: &mutation-paths
       - 'src/**'
-      - 'packages/plugin-api/**'
       - 'config/**'
       - 'tests/**'
       - 'themes/**'

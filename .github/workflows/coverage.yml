@@ -6,7 +6,6 @@ on:
       - master
     paths: &coverage-paths
       - 'src/**'
-      - 'packages/plugin-api/**'
       - 'config/**'
       - 'tests/**'
       - 'themes/**'

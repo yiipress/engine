@@ -10,11 +10,10 @@ Content processors transform entry content through a pipeline. Each processor re
 
 ### Processor interface
 
-The [yiipress/plugin-api package](https://github.com/yiipress/engine/tree/master/packages/plugin-api)
-contains the processor interfaces, `Entry`, `SiteConfig`, and their configuration types.
-For standalone processor development, use a Composer path repository pointing to
-`packages/plugin-api` in an engine checkout. YiiPress already includes the API in its PHAR
-and standalone binaries. Existing processors keep the same namespaces and method signatures.
+The [yiipress/plugin-api package](https://github.com/yiipress/plugin-api) contains the processor
+interfaces, `Entry`, `SiteConfig`, and their configuration types. To develop a processor without
+installing the engine, follow the [Composer installation instructions](https://github.com/yiipress/plugin-api#install).
+The PHAR and standalone binaries include the API.
 
 A processor implements `YiiPress\Processor\ContentProcessorInterface`:
 

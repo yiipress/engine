@@ -8,7 +8,6 @@ on:
       - '*.*.*'
     paths: &test-paths
       - 'src/**'
-      - 'packages/plugin-api/**'
       - 'config/**'
       - 'tests/**'
       - 'themes/**'
@@ -133,6 +132,7 @@ jobs:
             ~\AppData\Local\Composer\files
             ~\.cargo\git
             ~\.cargo\registry
+            runtime\package-windows\app\vendor
             runtime\package-windows\static-php-v3
           key: tests-windows-package-${{ runner.os }}-${{ hashFiles('composer.lock', 'build/package-windows.ps1', 'build/static-php/*') }}
           restore-keys: |

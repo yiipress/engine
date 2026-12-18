@@ -34,14 +34,8 @@
     },
     "repositories": [
         {
-            "type": "path",
-            "url": "packages/plugin-api",
-            "options": {
-                "reference": "config",
-                "versions": {
-                    "yiipress/plugin-api": "0.1.x-dev"
-                }
-            }
+            "type": "vcs",
+            "url": "https://github.com/yiipress/plugin-api"
         }
     ],
     "require": {
@@ -85,7 +79,7 @@
         "yiisoft/yii-http": "^1.1.1",
         "yiisoft/yii-runner": "^2.2.1",
         "yiisoft/yii-runner-http": "^3.2.1",
-        "yiipress/plugin-api": "0.1.x-dev"
+        "yiipress/plugin-api": "dev-main"
     },
     "require-dev": {
         "ext-posix": "*",

@@ -4,7 +4,7 @@
         "Read more about it at https://getcomposer.org/doc/01-basic-usage.md#installing-dependencies",
         "This file is @generated automatically"
     ],
-    "content-hash": "fdba886137ddf4643c85973d8a1d579b",
+    "content-hash": "46963e6eb935f7a2f3efecf09567b1da",
     "packages": [
         {
             "name": "alexkart/curl-builder",
@@ -1896,29 +1896,46 @@
         },
         {
             "name": "yiipress/plugin-api",
-            "version": "0.1.x-dev",
+            "version": "dev-main",
+            "source": {
+                "type": "git",
+                "url": "https://github.com/yiipress/plugin-api.git",
+                "reference": "44dbc5a364a8534a55ae7d0c7f4bc4425bdc5b01"
+            },
             "dist": {
-                "type": "path",
-                "url": "packages/plugin-api",
-                "reference": "aed85b8936b94c92e5d6c374512be57a2e73ee5c"
+                "type": "zip",
+                "url": "https://api.github.com/repos/yiipress/plugin-api/zipball/44dbc5a364a8534a55ae7d0c7f4bc4425bdc5b01",
+                "reference": "44dbc5a364a8534a55ae7d0c7f4bc4425bdc5b01",
+                "shasum": ""
             },
             "require": {
                 "ext-mbstring": "*",
                 "php": "^8.5"
             },
+            "require-dev": {
+                "phpunit/phpunit": "^13.4.3"
+            },
+            "default-branch": true,
             "type": "library",
             "autoload": {
                 "psr-4": {
                     "YiiPress\\": "src/"
                 }
             },
+            "scripts": {
+                "test": [
+                    "phpunit --bootstrap vendor/autoload.php --do-not-record-test-run-history tests"
+                ]
+            },
             "license": [
                 "BSD-3-Clause"
             ],
             "description": "Content processor interfaces and their input models for YiiPress",
-            "transport-options": {
-                "relative": true
-            }
+            "support": {
+                "source": "https://github.com/yiipress/plugin-api/tree/main",
+                "issues": "https://github.com/yiipress/plugin-api/issues"
+            },
+            "time": "2026-12-18T13:46:13+00:00"
         },
         {
             "name": "yiisoft/arrays",

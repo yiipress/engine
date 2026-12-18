@@ -42,7 +42,6 @@ $includeDirectories = [
     'src',
     'themes',
     'vendor',
-    'packages/plugin-api',
 ];
 
 foreach ($includeDirectories as $directory) {
@@ -64,15 +63,6 @@ foreach ($includeDirectories as $directory) {
 
         $fullPath = $file->getPathname();
         $localPath = str_replace('\\', '/', substr($fullPath, strlen($root) + 1));
-
-        // Composer may install a symlink, a Windows junction, or a copy. Always
-        // package the checkout once at the path used by Composer's autoloader.
-        if (str_starts_with($localPath, 'vendor/yiipress/plugin-api/')) {
-            continue;
-        }
-        if ($directory === 'packages/plugin-api') {
-            $localPath = 'vendor/yiipress/plugin-api/' . substr($localPath, strlen('packages/plugin-api/'));
-        }
 
         if (PharArchiveFilter::shouldExclude($localPath)) {
             continue;

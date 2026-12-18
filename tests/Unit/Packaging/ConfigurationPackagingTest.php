@@ -248,10 +248,7 @@ final class ConfigurationPackagingTest extends TestCase
         self::assertStringContainsString('highlighter.lib', $script);
         self::assertStringContainsString('$env:RUSTFLAGS = "-C target-feature=+crt-static"', $script);
         self::assertStringNotContainsString('opcache,openssl,phar', $script);
-        self::assertStringContainsString('foreach ($directory in @("config", "packages", "src", "themes"))', $script);
-        self::assertStringContainsString('Join-Path $appPath "vendor/yiipress/plugin-api"', $script);
-        self::assertStringContainsString('[IO.FileAttributes]::ReparsePoint', $script);
-        self::assertStringContainsString('Remove-Item $installedApi -Recurse -Force', $script);
+        self::assertStringContainsString('foreach ($directory in @("config", "src", "themes"))', $script);
         self::assertStringNotContainsString('"public"', $script);
     }
 
@@ -293,10 +290,7 @@ final class ConfigurationPackagingTest extends TestCase
         self::assertStringContainsString('cargo build --release --target "$CARGO_BUILD_TARGET"', $script);
         self::assertStringContainsString('chmod +x "$BIN_PATH"', $script);
         self::assertStringNotContainsString('opcache,openssl,pcntl', $script);
-        self::assertStringContainsString('for directory in config packages src themes; do', $script);
-        self::assertStringContainsString('installed_api="${APP_PATH}/vendor/yiipress/plugin-api"', $script);
-        self::assertStringContainsString('[ ! -L "$installed_api" ]', $script);
-        self::assertStringContainsString('rm -rf "$installed_api"', $script);
+        self::assertStringContainsString('for directory in config src themes; do', $script);
         self::assertStringNotContainsString('config public src themes', $script);
     }
 
@@ -323,7 +317,6 @@ final class ConfigurationPackagingTest extends TestCase
             $workflow,
         );
         self::assertStringContainsString('Cache Windows package dependencies', $workflow);
-        self::assertStringNotContainsString('runtime\package-windows\app\vendor', $workflow);
         self::assertStringNotContainsString('runtime\package-windows\yiipress-markdown', $workflow);
         self::assertStringNotContainsString('runtime\package-windows\yiipress-highlighter', $workflow);
         self::assertStringContainsString('runs-on: windows-2022', $workflow);
@@ -400,7 +393,6 @@ final class ConfigurationPackagingTest extends TestCase
         self::assertActionIsPinned($workflow, 'dtolnay/rust-toolchain');
         self::assertActionIsPinned($workflow, 'ilammy/msvc-dev-cmd');
         self::assertActionIsPinned($workflow, 'actions/cache');
-        self::assertStringNotContainsString('runtime\package-windows\app\vendor', $workflow);
         self::assertStringContainsString('runtime\package-windows\static-php-v3', $workflow);
         self::assertStringContainsString('build/package-windows.ps1 -DistDir dist/windows-amd64', $workflow);
         self::assertStringContainsString('Resolve-Path "dist/windows-amd64/yiipress.exe"', $workflow);
@@ -790,7 +782,6 @@ final class ConfigurationPackagingTest extends TestCase
         self::assertStringContainsString('COPY config /app/config', $stage);
         self::assertStringNotContainsString('COPY public /app/public', $stage);
         self::assertStringContainsString('COPY src /app/src', $stage);
-        self::assertStringContainsString('COPY packages/plugin-api /app/packages/plugin-api', $stage);
         self::assertStringContainsString('COPY themes /app/themes', $stage);
         self::assertStringContainsString(
             'COPY build/package-phar.php build/PharArchiveFilter.php build/PharArchiveValidator.php build/PhpDocStripper.php /app/build/',
