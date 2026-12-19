@@ -10,7 +10,7 @@ YiiPress includes the files and extensions it needs to run. Development tools st
 
 The PHAR contains `config/`, `src/`, `themes/`, Composer runtime dependencies, and the `yii` script.
 The archive filter removes files such as dependency tests, examples, documentation, and development-tool settings.
-The build also strips comments, but keeps metadata that running code reads through reflection, PHP's way to inspect
+The build also strips comments, but keeps metadata that running code reads through reflection, a PHP feature for inspecting
 classes at runtime.
 Files inside the PHAR use gzip compression.
 

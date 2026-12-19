@@ -38,7 +38,7 @@ flowchart TD
 
 Incremental builds reuse earlier results when the relevant inputs have not changed.
 YiiPress uses source hashes, rendering settings, and output dependencies to decide what to rebuild.
-Native extensions make text processing faster; the cache avoids repeating work.
+Native extensions make text processing faster. The cache avoids repeating work.
 
 ## Rebuild the outputs that depend on a change
 
@@ -47,7 +47,7 @@ for that page and their order. A sitemap depends on URLs and dates, so it can st
 Configuration, navigation, authors, and asset fingerprints can affect several outputs.
 
 YiiPress records these dependencies and commits the build records after a successful build. Missing or invalid cache
-records trigger normal rebuild work. The cache is disposable; the content files remain the source of truth.
+records trigger normal rebuild work. You can delete the cache. The content files remain the source of truth.
 
 ## Keep package files separate from project files
 
@@ -55,7 +55,7 @@ The embedded archive contains the engine. The user's website lives outside it.
 YiiPress uses package paths to read its own files. It uses the project directory, where the command runs, to find site
 content, local themes, and output paths.
 
-A package may be installed in a directory where the user cannot write files.
+Users may lack write access to the package directory.
 For PHAR and binary installations, YiiPress therefore stores its runtime cache and incremental build records in the
 operating system's temporary directory. The cache location depends on the project path, so separate projects have
 separate caches. `yiipress clean` removes the project's build cache and the configured output directory.
