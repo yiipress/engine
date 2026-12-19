@@ -14,9 +14,9 @@ The command validates paths before opening the socket. The content directory mus
 
 ## Static file serving
 
-The preview server serves files from the configured output directory. Requests for `/foo/` serve `<output-dir>/foo/index.html`, requests for `/style.css` serve `<output-dir>/style.css`, and so on.
+The preview server serves files from the configured output directory. Requests for `/foo/` serve `<output-dir>/foo/index.html`. Requests for `/style.css` serve `<output-dir>/style.css`.
 
-The source-open overlay posts the current browser path to the framework-routed `/_open-source` action. The action resolves that path to an output file, looks up the corresponding markdown source in the build manifest, verifies that the source is inside the content directory, and launches the configured `editor` command from `content/config.yaml`. If no editor is configured, the server uses the platform opener (`open` on macOS, `xdg-open` on Linux, or `start` through `cmd` on Windows).
+The source-open overlay posts the current browser path to the framework-routed `/_open-source` action. The action resolves that path to an output file and looks up the corresponding Markdown source in the build manifest. It verifies that the source is inside the content directory before launching the configured `editor` command from `content/config.yaml`. If you omit the editor setting, the server uses the platform opener (`open` on macOS, `xdg-open` on Linux, or `start` through `cmd` on Windows).
 
 If the output directory is empty after startup validation, a build runs automatically on the first request. Implementation details are covered in [Engine](engine.md#serve-mode).
 

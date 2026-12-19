@@ -1,16 +1,18 @@
-name: Blog writing style
+name: Documentation writing style
 
 on:
   pull_request:
     paths:
-      - 'docs/blog/**/*.md'
+      - 'README.md'
+      - 'docs/**/*.md'
       - '.vale.ini'
       - '.github/styles/**'
       - '.github/workflows/vale.yml'
   push:
     branches: [master]
     paths:
-      - 'docs/blog/**/*.md'
+      - 'README.md'
+      - 'docs/**/*.md'
       - '.vale.ini'
       - '.github/styles/**'
       - '.github/workflows/vale.yml'
@@ -34,7 +36,7 @@ jobs:
 
       - uses: errata-ai/vale-action@518a9136acc6e6668ce7c00d367051e0941e87ff # v3.0.0
         with:
-          files: docs/blog
+          files: '["README.md", "docs"]'
           reporter: github-check
           filter_mode: nofilter
           fail_on_error: false

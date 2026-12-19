@@ -48,7 +48,7 @@ You can build and preview a site without installing Docker, PHP, Composer, or a 
 - Incremental and parallel builds with native Markdown, YAML, and syntax highlighting.
 - Plain Markdown/YAML content that works well with Git.
 - PHP templates for full control without learning a custom template language.
-- Static production output that can be hosted anywhere.
+- Static files you can publish on any web host.
 - Markdown content with front matter, collections, standalone pages, taxonomies, authors, date archives, and summaries.
 - Feeds, sitemap, canonical URLs, social meta tags, redirects, and static `404.html`.
 - Native server-side syntax highlighting powered by Rust and syntect.
@@ -134,7 +134,7 @@ Build the static site:
 yiipress build
 ```
 
-Generated files are written to `output/`.
+YiiPress writes the generated files to `output/`.
 
 Common commands:
 
@@ -159,8 +159,8 @@ editor configured in `content/config.yaml`.
 
 ## Performance
 
-Benchmark highlights measured on 8 September 2026 in Docker on an AMD Ryzen 9 7950X, with PHP 8.5.10
-and Xdebug disabled (five-iteration PHPBench modal estimates):
+We ran these benchmarks on September 8, 2026, in Docker on an AMD Ryzen 9 7950X.
+We used PHP 8.5.10 with Xdebug off. The table shows PHPBench modal estimates from five iterations.
 
 | Scenario | Mode | Time |
 |---|---|---:|
@@ -193,5 +193,5 @@ Full documentation is available in [`docs/`](docs/) and at [yiipress.yiiframewor
 
 ## License
 
-YiiPress Static Website Engine is free software. It is released under the terms of the BSD License.
+YiiPress Static Website Engine is free software. The BSD License covers its use and distribution.
 Please see [`LICENSE.md`](./LICENSE.md) for more information.

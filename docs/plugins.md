@@ -1,6 +1,6 @@
 # Plugins
 
-YiiPress extension points are configured through [Yii3 DI](https://yiisoft.github.io/docs/guide/concept/di-container.html). Content processors transform Markdown and rendered HTML during builds; related-content and table-of-contents processors add shared page behavior.
+YiiPress extension points are configured through [Yii3 DI](https://yiisoft.github.io/docs/guide/concept/di-container.html). Content processors transform Markdown and rendered HTML during builds. Related-content and table-of-contents processors add shared page behavior.
 
 Lifecycle hooks cover build-wide and render-wide plugin behavior that is outside a single content processor.
 
@@ -119,7 +119,7 @@ The native extension passes explicit input and output lengths so repeated highli
 extra C-string scans at the PHP/Rust boundary.
 
 Rayon parallelizes highlighting across code blocks within a single page, which helps
-when a page contains many code blocks (e.g., documentation pages).
+when a page contains many code blocks (for example, documentation pages).
 
 The extension is downloaded from Packagist during YiiPress image and binary builds, compiled, and enabled as `ext-highlighter`.
 No additional setup is needed when using the YiiPress static binary.
@@ -191,8 +191,8 @@ HTML minification preserves the diagram source whitespace because Mermaid syntax
 
 Pele supports every diagram type built into Mermaid 12.1.0: flowcharts, sequence diagrams, Gantt charts, pie charts,
 class diagrams, state diagrams, user journey maps, and more. See its [compatibility page](https://pele.run/compatibility)
-for the differences from Mermaid.js: Pele uses its own layout engine, ignores Mermaid `themeVariables`, draws labels as
-SVG text (`<br>` line breaks, bold and italic; no arbitrary HTML), opens `click` links with `http`, `https`, `mailto`
+for details. Pele uses its own layout engine and ignores Mermaid `themeVariables`. It draws labels as
+SVG text with support for `<br>` line breaks, bold, and italic. Labels cannot contain arbitrary HTML. Pele opens `click` links with `http`, `https`, `mailto`
 and `tel` URLs, and ignores JavaScript callbacks.
 
 Diagrams fit the width of their container. On narrow screens Pele may wrap labels or switch a wide `flowchart LR`
@@ -201,7 +201,7 @@ to a vertical layout. Diagrams that shrink to fit can be zoomed with pinch, Ctrl
 
 Colors and fonts come from CSS variables. `assets/plugins/mermaid.css` maps the `--pele-*` variables to the theme's
 `--c-*` colors and `--font-sans`/`--font-mono`, so diagrams follow the light and dark modes without re-rendering.
-Override any `--pele-*` variable on `.mermaid` in a theme stylesheet to restyle diagrams; the full list is on the
+Override any `--pele-*` variable on `.mermaid` in a theme stylesheet to restyle diagrams. The full list is on the
 [Pele theming page](https://pele.run/theming).
 
 **Note:** Pele is only loaded on pages that contain diagrams to reduce bandwidth.
@@ -231,7 +231,7 @@ With custom dimensions:
 Generated HTML includes:
 - Responsive iframe container with `.video-container` wrapper
 - Lazy loading (`loading="lazy"`)
-- Fullscreen support (`allowfullscreen`)
+- Full screen support (`allowfullscreen`)
 - Accessible title attribute
 - CSS classes: `.shortcode`, `.shortcode-youtube`
 
@@ -253,7 +253,7 @@ Generated HTML includes:
 - Responsive iframe container with `.video-container` wrapper
 - Privacy-friendly embed (`dnt=1` - do not track)
 - Lazy loading (`loading="lazy"`)
-- Fullscreen support (`allowfullscreen`)
+- Full screen support (`allowfullscreen`)
 - Accessible title attribute
 - CSS classes: `.shortcode`, `.shortcode-vimeo`
 
@@ -289,7 +289,7 @@ Visitors can select tabs with a pointer or use Left/Right arrow, Home, and End k
 When JavaScript is unavailable, all labeled examples remain visible.
 The built-in processor registers its tab stylesheet and script only on pages containing a
 code group. Plugin assets are copied and linked automatically, including on nested pages
-and when asset fingerprinting is disabled.
+and when you turn off asset fingerprinting.
 
 ### FAQ question blocks
 
@@ -321,7 +321,7 @@ faq_level: 2
 - `1` through `6` — collect questions at the end of each matching heading section.
 
 Grouping preserves question order. Questions before the first matching heading form a
-section immediately before that heading; questions after the last matching heading form a
+section immediately before that heading. Questions after the last matching heading form a
 section at the page end. YiiPress does not emit `FAQPage` JSON-LD automatically because
 search engines restrict FAQ rich results to specific authoritative sites and duplicated
 answer data can become stale. Custom layouts may derive structured data from their own
@@ -348,13 +348,13 @@ $pipeline = new ContentProcessorPipeline(
 ```
 
 The configured page and feed pipelines already use separate instances. Code groups render after syntax
-highlighting in the page pipeline; the feed pipeline includes question processing only.
+highlighting in the page pipeline. The feed pipeline includes question processing only.
 The code-group rendering instance supplies the head stylesheet and script. Preservation instances do not
 emit head assets. Rendering instances leave malformed shortcode text unchanged and never parse it again.
 
 ### Project Processors
 
-Static binary users can add site-level content processors without editing Yii3 DI configuration. Put PHP processor files in `content/processors/`; files matching `*.php` are discovered automatically, sorted by filename, and inserted before Markdown rendering in both the page and feed pipelines. The `processors/` directory is never copied to the built site, so processor source stays private.
+Static binary users can add site-level content processors without editing Yii3 DI configuration. Put PHP processor files in `content/processors/`. Files matching `*.php` are discovered automatically, sorted by filename, and inserted before Markdown rendering in both the page and feed pipelines. The `processors/` directory is never copied to the built site, so processor source stays private.
 
 The first build after upgrading from a version that published `processors/` rebuilds the output directory to remove previously copied processor files, even when the content is unchanged.
 
@@ -392,7 +392,7 @@ processors:
       - processors/badge.php
 ```
 
-Use `before_markdown` for processors that transform Markdown syntax. Use `after_markdown` for processors that transform rendered HTML. Processor paths are resolved from the content directory and must stay inside it. If the `processors` config key is omitted, YiiPress discovers `content/processors/*.php`; if `processors` contains a list or structured config, YiiPress uses only those files. Set `processors: false` to disable project processors.
+Use `before_markdown` for processors that transform Markdown syntax. Use `after_markdown` for processors that transform rendered HTML. Processor paths are resolved from the content directory and must stay inside it. If the `processors` config key is omitted, YiiPress discovers `content/processors/*.php`. If `processors` contains a list or structured config, YiiPress uses only those files. Set `processors: false` to disable project processors.
 
 ### TweetProcessor
 
@@ -481,10 +481,10 @@ Each related entry exposes:
 - `title` — source entry title
 - `permalink` — resolved URL
 - `date` — `DateTimeImmutable|null`
-- `summary` — entry summary (front matter or auto-generated)
+- `summary` — entry summary (from front matter or generated from content)
 - `score` — relevance score (shared tags × `tag_weight` + shared categories × `category_weight`)
 
-Enable in `content/config.yaml` (disabled by default):
+To turn it on, add the following to `content/config.yaml`. The default is off.
 
 ```yaml
 related: true
@@ -597,7 +597,7 @@ Available events:
 - `BuildStartedEvent` — fired after site config, navigation, collections, and authors are parsed, before entries and support files are written
 - `BuildFinishedEvent` — fired after a successful build, once entries, support files, assets, sitemap, search index, taxonomies, and author pages are generated
 - `RenderStartedEvent` — fired before an entry or standalone page render starts
-- `RenderFinishedEvent` — fired after final page HTML is rendered; listeners may replace the HTML via `setHtml()`
+- `RenderFinishedEvent` — fired after final page HTML is rendered. Listeners may replace the HTML via `setHtml()`
 
 Register listeners in the Yii event configuration group:
 
@@ -630,6 +630,6 @@ Then include that file in `config/configuration.php`:
 
 `BuildFinishedEvent` is a successful-build event. If the build throws before completion, YiiPress does not dispatch it.
 
-Render events are dispatched in the process that renders the entry. With multiple workers, this is an independent worker process. `RenderFinishedEvent::setHtml()` works in parallel builds because the worker writes the returned HTML, but listener-owned in-memory aggregation such as counters, collected permalinks, or object mutations is not visible in the parent process. Use build-level events, external storage, or a single worker for aggregation that must survive the whole build.
+The process that renders the entry dispatches its render events. With multiple workers, this is an independent worker process. `RenderFinishedEvent::setHtml()` works in parallel builds because the worker writes the returned HTML. The parent process cannot see counters, collected permalinks, or object changes that listeners keep in worker memory. Use build-level events, external storage, or a single worker for aggregation that must survive the whole build.
 
 When no event dispatcher is injected, hooks use a fast null path and do not allocate per-render event objects. In the default YiiPress app configuration, `yiisoft/yii-event` provides the dispatcher and empty listener collection.
