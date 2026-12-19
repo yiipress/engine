@@ -48,10 +48,17 @@ script inside it. That script starts the console application. You can then use c
 The macOS and Windows builds also combine micro and PHAR, but use separate build scripts.
 Each executable runs on its target operating system and CPU architecture. A Linux executable cannot run on every platform.
 
-## YiiPress in a container
+## A smaller container image
 
-YiiPress also provides a Linux distroless container image for building sites.
-This is a small image containing the packaged executable, without a separate PHP or Composer installation.
+The Linux build links the libraries YiiPress needs directly into the executable.
+That lets us build the container image by adding just the `yiipress` binary to a minimal Debian base.
+
+This type of base image is called [distroless](https://github.com/GoogleContainerTools/distroless).
+It has no shell, package manager, or standard command-line tools. YiiPress needs no separate PHP or Composer installation.
+
+Leaving out those tools can make the image much smaller. It also reduces the attack surface because
+there are fewer programs that could contain vulnerabilities.
+
 Engine development uses a separate Docker environment with debugging and build tools.
 
 This packaging approach lets users run a PHP application as a single command-line tool.
