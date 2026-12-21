@@ -15,8 +15,8 @@ yiipress serve
 ```
 
 By default, it reads `content/` and serves `output/` at `http://127.0.0.1:19777`. Use `--content-dir` and
-`--output-dir` to choose other directories. The content directory must exist; the output directory must exist or be
-creatable and writable.
+`--output-dir` to choose other directories. The content directory must exist. The server needs write access to the output
+directory or permission to create it.
 
 A request for `/about/` reads `output/about/index.html`. A request for `/assets/logo.svg` reads the corresponding
 output file. On the first request, the server starts a build if the output is empty or its build manifest is missing.
@@ -27,7 +27,7 @@ The server injects a small script into served HTML. The script opens a Server-Se
 `/_live-reload`, which lets the server send a message to the browser when a build finishes.
 
 The watcher tracks content changes. It also watches a local `themes/` directory if it exists when the server starts.
-Where inotify is available, it receives filesystem events; otherwise, the server checks file snapshots.
+The watcher uses inotify to receive filesystem events when available. Otherwise, it checks file snapshots.
 A change starts a normal build, using the same incremental cache as
 `yiipress build`. A lock keeps preview workers from rebuilding the same output at the same time.
 
@@ -35,8 +35,7 @@ After a successful build, the browser reloads. If the build fails, the browser k
 build output in an error panel.
 
 On supported platforms, the server can start independent PHP workers that share the listening socket. Windows uses
-a single ReactPHP server process. These preview workers handle requests; they are separate from rendering workers
-that run build jobs.
+a single ReactPHP server process. Preview workers handle requests. Separate rendering workers run build jobs.
 
 ## Publish the generated files
 

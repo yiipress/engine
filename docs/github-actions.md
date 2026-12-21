@@ -22,9 +22,9 @@ jobs:
 ```
 
 For testing unreleased changes from the current `master` branch, use `version: nightly`.
-YiiPress publishes immutable nightly prereleases tagged as `nightly-*`; the action resolves
+YiiPress publishes immutable nightly prereleases tagged as `nightly-*`. The action resolves
 `nightly` to the newest available nightly prerelease with Linux binary and checksum assets.
-Nightlies are intended for preview builds only; use a fixed release tag for production sites.
+Nightlies are intended for preview builds only. Use a fixed release tag for production sites.
 
 The action accepts these inputs:
 

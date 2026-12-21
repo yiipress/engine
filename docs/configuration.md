@@ -58,24 +58,24 @@ editor: code
 - **title** — site title, used in layouts, feeds, and meta tags
 - **description** — site description for meta tags and feeds
 - **base_url** — full base URL including scheme (used in feeds, sitemaps, canonical URLs)
-- **languages** — site language codes. The first language is the default language (e.g., `[en]`, `[en, ru]`)
+- **languages** — site language codes. The first language is the default language (for example, `[en]`, `[en, ru]`)
 - **charset** — character encoding (default: `UTF-8`)
 - **default_author** — author slug (referencing a file in `content/authors/`), used when entries have no explicit `authors` field
 - **author_pages** — set to `true` to generate `/authors/` and `/authors/:slug/` pages and link known entry authors to them (default: `false`)
-- **date_format** — PHP date format string for displaying dates in templates (e.g., `Y.m.d` for "2026.03.23", `F j, Y` for "March 23, 2026"). See [PHP date format](https://www.php.net/manual/en/datetime.format.php) for all available format characters
+- **date_format** — PHP date format string for displaying dates in templates (for example, `Y.m.d` for `2026.03.23`, `F j, Y` for `March 23, 2026`). See [PHP date format](https://www.php.net/manual/en/datetime.format.php) for all available format characters
 - **entries_per_page** — default pagination size for taxonomy term pages and collection listings (overridden by collection `_collection.yaml` for collection listings)
 - **permalink** — default permalink pattern (overridden by collection or entry)
 - **taxonomies** — list of enabled taxonomy types
 - **theme** — default theme name for the site (see [Templates](templates.md))
 - **highlight_theme** — built-in syntect theme used for fenced code block highlighting. Defaults to `InspiredGitHub`. Available built-in themes include `InspiredGitHub`, `Solarized (dark)`, `Solarized (light)`, `base16-ocean.dark`, `base16-ocean.light`, `base16-eighties.dark`, and `base16-mocha.dark`
-- **image** — default Open Graph image URL (absolute, or root-relative path resolved against `base_url`); used as fallback when an entry has no `image` front matter field
-- **twitter** — Twitter/X account handle (e.g., `@example`) added to `twitter:site` meta tag on all pages
+- **image** — default Open Graph image URL (absolute, or root-relative path resolved against `base_url`). YiiPress uses it as a fallback when an entry has no `image` front matter field
+- **twitter** — Twitter/X account handle (for example, `@example`) added to `twitter:site` meta tag on all pages
 - **robots_txt** — `robots.txt` generation settings (see below)
-- **toc** — generate a table of contents from headings (default: `true`); set to `false` to disable globally. Entries may override visibility and included heading levels with their `toc` front matter. Heading tags receive `id` attributes and a filtered `$toc` variable is passed to templates
+- **toc** — generate a table of contents from headings (default: `true`). Set to `false` to disable globally. Entries may override visibility and included heading levels with their `toc` front matter. Heading tags receive `id` attributes and a filtered `$toc` variable is passed to templates
 - **search** — opt-in client-side search (see below)
 - **related** — opt-in related content suggestions (see below)
 - **processors** — project-level content processor loading (see [Plugins](plugins.md#project-processors))
-- **minify** — minify generated HTML output and copied CSS/JavaScript assets (default: `true`); set to `false` to keep rendered template and asset whitespace
+- **minify** — minify generated HTML output and copied CSS/JavaScript assets (default: `true`). Set to `false` to keep rendered template and asset whitespace
 - **last_updated** — set to `true` to show each entry source file's last modification time below its content (default: `false`)
 - **edit_page** — URL template for an optional "Edit this page" link below entry content (see below)
 - **report_issue** — URL template for an optional "Report an issue" link below entry content (see below)
@@ -99,7 +99,7 @@ search:
   results: 10        # max results shown (default: 10)
 ```
 
-When enabled, the build generates a `search-index.json` file in the output directory and injects a search button into the site header. Clicking the button (or pressing Ctrl+K / ⌘K) opens a search modal with fuzzy matching. No external dependencies — everything is hand-rolled JavaScript.
+When enabled, the build generates a `search-index.json` file in the output directory and injects a search button into the site header. Select the button or press Ctrl+K or ⌘K to open a search dialog with fuzzy matching. No external dependencies — everything is hand-rolled JavaScript.
 
 The `full_text` option controls how much content is indexed:
 - `false` — indexes title, summary, and tags (smaller index, faster)
@@ -163,10 +163,10 @@ languages: [en, ru]
 ```
 
 Put translations in a locale directory (`content/blog/ru/hello.md` for a collection entry
-or `content/ru/about.md` for a standalone page). The directory sets the entry language;
-the `language` front matter field remains available as an explicit override. Entries whose
+or `content/ru/about.md` for a standalone page). The directory sets the entry language.
+The `language` front matter field remains available as an explicit override. Entries whose
 language differs from the first configured site language get their permalink prefixed
-automatically (e.g., `/ru/blog/hello/`); default-language entries keep the plain URL
+automatically (for example, `/ru/blog/hello/`). Default-language entries keep the plain URL
 (`/blog/hello/`).
 Explicit `permalink:` overrides in front matter bypass the prefix. `languages` is required
 and must contain at least one language code.
@@ -186,7 +186,7 @@ collection. All variants of an entry expose each other as alternates:
 
 - `$translations` — list of `YiiPress\Content\Model\Translation` (language, permalink, title)
   available to templates for rendering a language switcher.
-- `$language` — effective language of the current entry; the bundled theme uses it for
+- `$language` — effective language of the current entry. The bundled theme uses it for
   `<html lang="…">`.
 - `hreflang` alternate `<link>` tags are emitted in the head automatically, including
   `x-default` pointing to the default-language version.
@@ -195,10 +195,10 @@ The bundled `minimal` theme localizes its built-in UI labels (search, archive, r
 posts, 404 page, redirects, and similar chrome) from theme translation files in
 `themes/minimal/translation/`, for example `en.yaml` and `ru.yaml`.
 The current entry language does not drive the UI language. The bundled `minimal` theme renders UI chrome from the site's default language and exposes a header selector that remembers the user's choice in `localStorage`, similar to the theme toggle. Language names in that selector stay in their native form instead of being translated into the current UI language.
-If a theme omits a UI key for the current UI language, YiiPress falls back to the site's default language,
-then to English, and only then to the key name itself, so theme translation files should define
+If a translation is missing, YiiPress tries the site's default language and then English.
+If neither has a translation, YiiPress displays the key name. Theme translation files should define
 the full UI vocabulary they need.
-Archive month names in the bundled `minimal` theme come from theme translation keys `month.01` through `month.12`, with built-in English and Russian fallbacks. Language selector labels use `language.<code>` translation keys when present and otherwise fall back to built-in names or the uppercased language code. YiiPress does not require the PHP `intl` extension for this UI text.
+Archive month names in the bundled `minimal` theme come from theme translation keys `month.01` through `month.12`, with built-in English and Russian fallbacks. Language selector labels use `language.<code>` translation keys when present and otherwise fall back to built-in names or the uppercase language code. YiiPress does not require the PHP `intl` extension for this UI text.
 
 ### Syntax highlighting
 
@@ -261,7 +261,7 @@ and to copy `*.css` / `*.js` assets without rewriting them. Whitespace inside `p
 
 ### Editor
 
-During `yiipress serve`, HTML pages get a fixed bottom-right **Edit** button. Clicking it asks the preview server to open the markdown source file that produced the current page.
+During `yiipress serve`, HTML pages get a fixed **Edit** button in the lower right corner. Selecting it asks the preview server to open the markdown source file that produced the current page.
 
 Configure the editor command in `content/config.yaml`:
 
@@ -341,9 +341,9 @@ markdown:
 - **tables** — GitHub-style tables (default: `true`)
 - **strikethrough** — strikethrough with `~text~` (default: `true`)
 - **tasklists** — GitHub-style task lists (default: `true`)
-- **url_autolinks** — recognize URLs as auto-links even without `<>` (default: `true`)
-- **email_autolinks** — recognize e-mails as auto-links even without `<>` and `mailto:` (default: `true`)
-- **www_autolinks** — enable WWW auto-links (even without any scheme prefix, if they begin with 'www.') (default: `true`)
+- **url_autolinks** — recognize URLs as automatic links even without `<>` (default: `true`)
+- **email_autolinks** — recognize e-mails as automatic links even without `<>` and `mailto:` (default: `true`)
+- **www_autolinks** — enable WWW automatic links (even without any scheme prefix, if they begin with 'www.') (default: `true`)
 - **collapse_whitespace** — collapse non-trivial whitespace into single space (default: `true`)
 - **latex_math** — enable LaTeX math spans `$...$` and `$$...$$` (default: `false`). Pages that contain math automatically include KaTeX CSS/JS and the shipped YiiPress math enhancer script.
 - **wikilinks** — enable wiki-style links `[[link]]` (default: `false`)

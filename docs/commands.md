@@ -1,8 +1,8 @@
 # Commands
 
-The examples below assume the static binary is installed on `PATH`. Source checkouts expose the same commands through `./yii`; engine contributors should run them through the repository `make` targets.
+The examples below assume the static binary is installed on `PATH`. Source checkouts expose the same commands through `./yii`. Engine contributors should run them through the repository `make` targets.
 
-All commands support Symfony's standard verbosity options. By default, errors contain only information useful to an end user. Use `-v` to include the exception type, `-vv` to include its source location, or `-vvv` to include the debugging stack trace.
+All commands support Symfony's standard verbosity options. By default, errors contain only information useful to users. Use `-v` to include the exception type, `-vv` to include its source location, or `-vvv` to include the debugging stack trace.
 
 ## `build`
 
@@ -17,7 +17,7 @@ yiipress build [--content-dir=content] [--output-dir=output] [--workers=auto] [-
 - `--content-dir`, `-c` — path to the content directory (default: `content`). Absolute or relative to project root.
 - `--output-dir`, `-o` — path to the output directory (default: `output`). Absolute or relative to project root.
 - `--workers`, `-w` — number of parallel workers or `auto` (default: `auto`). Auto mode detects available CPU capacity inside the container, caps it at `4`, and still falls back to sequential work for small task sets.
-- `--no-cache` — disable build cache and incremental builds. Forces a full rebuild. Fresh or empty output directories are written directly. Existing non-empty output directories are replaced only if they contain the `.yiipress-build` marker written by previous builds; in that case the rebuild is written to a temporary sibling directory and swapped in after generation succeeds.
+- `--no-cache` — disable build cache and incremental builds. Forces a full rebuild. Fresh or empty output directories are written directly. Existing non-empty output directories are replaced only if they contain the `.yiipress-build` marker written by previous builds. In that case the rebuild is written to a temporary sibling directory and swapped in after generation succeeds.
 - `--drafts` — include draft entries in the build. By default, entries with `draft: true` in front matter are excluded from HTML output, feeds, and sitemap.
 - `--future` — include future-dated entries in the build. By default, entries with a date in the future are excluded from HTML output, feeds, and sitemap.
 - `--dry-run` — list all files that would be generated without writing anything. The output directory is not created or modified.
@@ -26,7 +26,7 @@ yiipress build [--content-dir=content] [--output-dir=output] [--workers=auto] [-
 
 ### Incremental builds
 
-By default, subsequent builds are incremental — only changed source files are re-rendered and re-written. A build manifest tracks source file hashes between builds. Source installs store it under `runtime/cache/`; PHAR and static binary runs store it under the OS temp directory, keyed by the current project directory. If no files changed, the build exits immediately with "No changes detected".
+By default, subsequent builds are incremental — only changed source files are re-rendered and re-written. A build manifest tracks source file hashes between builds. Source installs store it under `runtime/cache/`. PHAR and static binary runs store it under the OS temp directory, keyed by the current project directory. If no files changed, the build exits immediately with `No changes detected`.
 
 Aggregate pages (feeds, listings, archives, sitemap, taxonomy, author pages) are always regenerated since they depend on the full entry set.
 
@@ -49,14 +49,14 @@ The command:
 
 1. Parses site config, navigation, collections, authors, and entries from the content directory.
 2. Runs build diagnostics and prints warnings.
-3. Prepares output writing. Incremental builds skip unchanged entries; full non-incremental builds write directly to fresh or empty output directories, and use a temporary output directory only when replacing existing marked build output.
+3. Prepares output writing. Incremental builds skip unchanged entries. Full non-incremental builds write directly to fresh or empty output directories, and use a temporary output directory only when replacing existing marked build output.
 4. Renders collection entries — converts markdown to HTML via `ext-mdparser`, applies the entry template, writes each entry as `index.html` at its resolved permalink path. Drafts and future-dated entries are excluded by default.
-5. Renders standalone pages — markdown files in the content root directory (e.g., `contact.md` → `/contact/`).
+5. Renders standalone pages — markdown files in the content root directory (for example, `contact.md` → `/contact/`).
 6. Copies content assets (images, SVGs, etc.) to the output directory.
-7. Generates site-wide Atom (`/feed.xml`), RSS 2.0 (`/rss.xml`), and JSON Feed (`/feed.json`) feeds, plus Atom (`feed.xml`), RSS 2.0 (`rss.xml`), and JSON Feed (`feed.json`) feeds for each collection with `feed: true`, capped by collection `feed_limit` (`20` by default, `0` for unlimited).
-8. Generates paginated collection listing pages (e.g., `/blog/`, `/blog/page/2/`) for collections with `listing: true`.
+7. Generates site-wide Atom (`/feed.xml`), RSS 2.0 (`/rss.xml`), and JSON Feed (`/feed.json`) feeds. It also generates Atom (`feed.xml`), RSS 2.0 (`rss.xml`), and JSON Feed (`feed.json`) feeds for each collection with `feed: true`. Each collection sets its own `feed_limit` (`20` by default, `0` for unlimited).
+8. Generates paginated collection listing pages (for example, `/blog/`, `/blog/page/2/`) for collections with `listing: true`.
 9. Generates `sitemap.xml` containing all entry URLs, standalone page URLs, collection listing URLs, and the home page.
-10. Generates taxonomy pages for each taxonomy defined in `config.yaml` (e.g., `/tags/`, `/tags/php/`, `/tags/php/page/2/`, `/categories/`).
+10. Generates taxonomy pages for each taxonomy defined in `config.yaml` (for example, `/tags/`, `/tags/php/`, `/tags/php/page/2/`, `/categories/`).
 
 With `--workers=N` (N > 1), entry rendering and writing is parallelized across N independent worker processes, spawned the same way on every platform. With `--workers=auto`, YiiPress uses up to the detected worker count and lets page writers clamp back to sequential mode for smaller workloads. Feeds are generated after entry writing and can be split per collection across workers. Sitemap generation remains serial.
 
@@ -92,7 +92,7 @@ yiipress serve [address] [--content-dir=content] [--output-dir=output] [--port=1
 
 On startup, `serve` prints the URL it is listening on. Build progress is printed by rebuilds triggered after file changes. Content and output paths resolve from the current working directory, so run the binary from the site directory or pass explicit `--content-dir` and `--output-dir` paths.
 
-HTML pages served by `serve` include a fixed bottom-right **Edit** button. It opens the markdown source file for the current page using the `editor` command from `content/config.yaml`; when `editor` is omitted, YiiPress uses the platform default opener (`open`, `xdg-open`, or Windows `start`). The button resolves source files through the build manifest, so it is available for entry and standalone markdown pages and hidden failures are reported in the browser console.
+HTML pages served by `serve` include a fixed **Edit** button in the lower right corner. It opens the markdown source file for the current page using the `editor` command from `content/config.yaml`. When `editor` is omitted, YiiPress uses the platform default opener (`open`, `xdg-open`, or Windows `start`). The button resolves source files through the build manifest, so it is available for entry and standalone markdown pages and hidden failures are reported in the browser console.
 
 Before starting the server, `serve` verifies that the content directory exists and that the output directory exists or can be created and written to. If the check fails, pass explicit paths, for example `yiipress serve --content-dir=content --output-dir=output`.
 
@@ -152,7 +152,7 @@ yiipress init:theme [target-dir] [--theme=minimal] [--content-dir=content]
 - `--theme`, `-t` — bundled theme name to use as the source (default: `minimal`).
 - `--content-dir`, `-c` — path to the content directory containing `config.yaml` (default: `content`). Absolute or relative to project root.
 
-The command creates parent directories as needed, fails if any target file already exists, and updates `config.yaml` to use the initialized theme. The theme name is derived from the target directory name, so the default target `themes/custom` sets `theme: "custom"`.
+The command creates parent directories as needed, fails if any destination file already exists, and updates `config.yaml` to use the initialized theme. The theme name is derived from the target directory name, so the default target `themes/custom` sets `theme: "custom"`.
 
 ## `new`
 
@@ -174,11 +174,11 @@ yiipress new <title> [--collection=<name>] [--content-dir=content] [--draft]
 
 **Behavior:**
 
-- For collections with `sort_by: date`, the filename is prefixed with today's date (e.g., `2024-03-15-my-post.md`).
-- For other collections, the filename is the slugified title (e.g., `my-post.md`).
+- For collections with `sort_by: date`, the filename is prefixed with today's date (for example, `2024-03-15-my-post.md`).
+- For other collections, the filename is the slugified title (for example, `my-post.md`).
 - Standalone pages get a `permalink` field set to `/<slug>/`.
 - If `default_author` is set in `config.yaml`, it is added to the `authors` front matter.
-- The command fails if the target file already exists or the collection is not found.
+- The command fails if the destination file already exists or the collection is not found.
 
 **Examples:**
 
@@ -224,7 +224,7 @@ Imports messages from a Telegram Desktop channel export. Export a channel via Te
 
 The importer reads `result.json` from the export directory and converts each message to a markdown file:
 
-- **Hashtags** → `tags` in front matter (e.g., `#php` becomes tag `php`). Hashtags are removed from the body text.
+- **Hashtags** → `tags` in front matter (for example, `#php` becomes tag `php`). Hashtags are removed from the body text.
 - **Bold** → `**text**`
 - **Italic** → `*text*`
 - **Strikethrough** → `~~text~~`
@@ -233,7 +233,7 @@ The importer reads `result.json` from the export directory and converts each mes
 - **Text links** → converted to standard Markdown link syntax
 - **Photos** → copied to `assets/` and referenced with root-relative asset paths
 
-The title is extracted from the first line of the message. The filename is prefixed with the message date (e.g., `2024-03-15-my-post.md`).
+The title is extracted from the first line of the message. The filename is prefixed with the message date (for example, `2024-03-15-my-post.md`).
 
 Supports both single-chat exports (`result.json` with `messages` array) and full exports (`result.json` with `chats.list` structure).
 
@@ -301,7 +301,7 @@ The importer reads `<item>` records from the export and converts:
 - WordPress pages (`wp:post_type = page`) into standalone markdown files in the content root.
 - `title`, `wp:post_date`, `link`, `excerpt:encoded`, `content:encoded`, `wp:status`, categories, and tags into YiiPress front matter and body content.
 
-Published posts are imported normally. Non-published posts and pages are imported with `draft: true`. Attachments, revisions, menu items, trashed posts, and auto-drafts are skipped. Duplicate output filenames get numeric suffixes so earlier files are not overwritten.
+Published posts are imported normally. Non-published posts and pages are imported with `draft: true`. Attachments, revisions, menu items, trashed posts, and posts with the `auto-draft` status are skipped. Duplicate output filenames get numeric suffixes so earlier files are not overwritten.
 
 **Examples:**
 
@@ -380,7 +380,7 @@ yiipress self-update --nightly
 ```
 
 The command is intentionally unavailable in a Composer/source checkout. Use Composer to update those installations. Before downloading a release, the command verifies that the user can write to the installed PHAR or binary directory and reports an actionable permissions error otherwise.
-The verified package is staged next to the installation and replacement is deferred until the running command has shut down, so PHP never reads the new archive using cached metadata from the old one. On Windows, replacement is completed by a short-lived background command interpreter after the running process exits.
+The updater stages the verified package next to the installation. It waits for the command to exit before replacing the old file. This prevents PHP from reading the new archive with cached metadata from the old one. On Windows, a short-lived background command interpreter replaces the file after the process exits.
 Downloads prefer `curl`, then an existing PHP HTTPS wrapper, PowerShell on Windows, or
 `wget` on Linux and macOS. Install `curl` if no supported downloader is available. Container
 images should be updated by pulling a newer image instead of running this command.
@@ -401,7 +401,7 @@ yiipress clear [--output-dir=output]
 The command removes:
 
 1. The output directory (default: `output/`).
-2. The build cache and incremental manifests. Source installs use `runtime/cache/`; PHAR and static binary runs use a project-scoped cache under the OS temp directory.
+2. The build cache and incremental manifests. Source installs use `runtime/cache/`. PHAR and static binary runs use a project-scoped cache under the OS temp directory.
 
 If a directory does not exist, it is skipped with a notice.
 

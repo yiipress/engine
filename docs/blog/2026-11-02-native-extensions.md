@@ -4,7 +4,7 @@ summary: How PHP coordinates the build while C and Rust extensions process Markd
 draft: true
 ---
 
-## PHP connects the parts; native code processes the text
+## How PHP and native extensions share the work
 
 Yii3 supplies dependency injection, console integration, routing, and middleware for the preview application.
 YiiPress uses these services to connect its content models, index, processors, templates, and file writers.

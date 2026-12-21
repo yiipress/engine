@@ -38,3 +38,6 @@ runtime/cache
 # LLMs
 
 /.codex
+
+# Vale downloads this style with vale sync
+/.github/styles/Microsoft/

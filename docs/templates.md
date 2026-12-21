@@ -109,7 +109,7 @@ Engine-level theme registration is covered in [Engine](engine.md#theme-registrat
 
 Theme-localized UI labels live in `translation/<language>.yaml` inside the theme directory. The bundled `minimal` theme ships with English and Russian translations.
 
-Use translation files for labels that are part of the theme, such as "Search", "Related posts", pagination controls, and month names. If a key is missing, YiiPress falls back to the site default UI language, then English, then the key name.
+Use translation files for labels that are part of the theme, such as **Search**, **Related posts**, pagination controls, and month names. If a key is missing, YiiPress falls back to the site default UI language, then English, then the key name.
 
 ## Built-in templates
 
@@ -154,7 +154,7 @@ Example:
 ```
 
 In the bundled `minimal` theme, `$language` is the content language of the current page, while the remembered UI language can differ and is applied client-side after load.
-Built-in templates and partials expect `$ui` to be passed by the renderer; `PageTemplateRenderer`, `TemplateContext`, and `EntryRenderer` automatically provide `$t`, and all render paths inject `$h`.
+Built-in templates and partials expect `$ui` to be passed by the renderer. `PageTemplateRenderer`, `TemplateContext`, and `EntryRenderer` automatically provide `$t`, and all render paths inject `$h`.
 
 ### Entry template (`entry.php`)
 
@@ -166,7 +166,7 @@ Built-in templates and partials expect `$ui` to be passed by the renderer; `Page
 | `$date`       | `string`      | Formatted date using `date_format` from `config.yaml` or empty   |
 | `$dateISO`    | `string`      | ISO 8601 date (`Y-m-d`) for HTML5 `datetime` attribute or empty |
 | `$author`     | `string`      | Comma-separated author names                                     |
-| `$entryAuthors` | `list<array{slug: string, title: string, url: string}>` | Entry authors; `url` links to the author page when `author_pages` is enabled and the author file exists |
+| `$entryAuthors` | `list<array{slug: string, title: string, url: string}>` | Entry authors. `url` links to the author page when `author_pages` is enabled and the author file exists |
 | `$collection` | `string`      | Collection name the entry belongs to                             |
 | `$extra`      | `array<string, mixed>` | Custom front matter under `extra`                         |
 | `$showTitle`  | `bool`        | Whether the bundled entry template renders the generated `<h1>`  |
@@ -208,7 +208,7 @@ Example:
 
 **Note:** Use `$dateISO` for the `datetime` attribute (HTML5 compliance) and `$date` for display text (uses configured format). In the bundled `minimal` theme, set top-level `show_title: false` to suppress the generated entry `<h1>` while keeping the page title available for metadata and navigation.
 The bundled `minimal` theme also uses `$ui` to localize built-in labels such as
-"Related posts", "Other languages", "Search", pagination controls, and the remembered UI-language selector in the header.
+**Related posts**, **Other languages**, **Search**, pagination controls, and the remembered UI-language selector in the header.
 
 ### Collection listing template (`collection_listing.php`)
 
@@ -255,7 +255,7 @@ Example:
 | Variable        | Type           | Description                               |
 |-----------------|----------------|-------------------------------------------|
 | `$siteTitle`    | `string`       | Site title                                |
-| `$taxonomyName` | `string`       | Taxonomy name (e.g. `tags`, `categories`) |
+| `$taxonomyName` | `string`       | Taxonomy name (for example, `tags`, `categories`) |
 | `$terms`        | `list<string>` | All terms in this taxonomy                |
 | `$nav`          | `?Navigation`  | Navigation object or `null`               |
 
@@ -323,7 +323,7 @@ Example:
 | `$collectionTitle` | `string`                                                | Collection title            |
 | `$year`            | `string`                                                | Year                        |
 | `$month`           | `string`                                                | Month number (zero-padded)  |
-| `$monthName`       | `string`                                                | Month name (e.g. `January`) |
+| `$monthName`       | `string`                                                | Month name (for example, `January`) |
 | `$entries`         | `list<array{title: string, url: string, date: string}>` | Entries for this month      |
 | `$nav`             | `?Navigation`                                           | Navigation object or `null` |
 

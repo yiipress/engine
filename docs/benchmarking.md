@@ -69,7 +69,7 @@ make yii CLI_ARGS='build --content-dir=benchmarks/data/content --output-dir=runt
 
 Use `--profile` for quick before/after checks while optimizing. Use `make profile-build` when call-level attribution is needed.
 Use `--no-write` to separate render/template/processor cost from output directory and file writing cost.
-Profiler timings include instrumentation overhead; use Xdebug-disabled benchmarks for timing comparisons.
+Profiler timings include instrumentation overhead. Turn off Xdebug for timing comparisons.
 To profile a changed-entry build, first build an isolated fixture/output directory normally, edit one entry,
 then run `make profile-build` with the same content and output paths, without `--no-cache`.
 
@@ -84,13 +84,15 @@ still uses its own engine implementation.
 - **`SyntaxHighlighterBench`** — measures the reusable highlighter package path for plain HTML, raw code, a single highlighted block, and a page with many highlighted blocks
 - **`QuestionProcessorBench`** — measures pages with 100 Markdown question blocks in inline and heading-grouped modes
 - **`AssetFingerprintingBench`** — measures fingerprint lookup and HTML asset URL rewriting
-- **`DirectoryRemoverBench`** — compares build-output cleanup with `yiisoft/files` on 10,000 page directories; setup is outside timing, with one revision and no warmup because removal is destructive
-- **`BuildProfileBench`** — measures overhead of disabled and enabled build phase timers
+- **`DirectoryRemoverBench`** — compares build-output cleanup with `yiisoft/files` on 10,000 page directories. Setup is outside timing, with one revision and no warmup because removal is destructive
+- **`BuildProfileBench`** — measures overhead with build phase timers on and off
 - **`OEmbedProcessorBench`** — measures standalone URL-to-embed expansion across pluggable oEmbed providers
 - **`SmallSiteBuildBench`** — measures the public `yii build` command end to end on 10k small entries, including full rebuilds, no-write renders, and incremental rebuilds
 - **`LargeContentBuildBench`** — measures the public `yii build` command end to end on 1k realistic entries (~27KB each), including full rebuilds, no-write renders, and incremental rebuilds
 
-## Current results (8 September 2026)
+<a id="current-results-8-september-2026"></a>
+
+## Current results (September 8, 2026)
 
 ### 10k small entries (~1 KB each)
 
@@ -114,9 +116,9 @@ still uses its own engine implementation.
 These end-to-end benchmarks intentionally go through the public CLI entry point instead of internal renderer/parser classes,
 so they track real rebuild timing rather than component-only throughput.
 
-Results were measured on the `performance` branch in Docker on an AMD Ryzen 9 7950X
-(16 cores, 32 threads), using PHP 8.5.10, PHPBench 1.7.0, `ext-mdparser`, `ext-yaml`, and `ext-pcntl`,
-with Xdebug off and CLI OPCache enabled. Tables report modal estimates and relative standard deviation
+We ran the benchmarks on the `performance` branch in Docker on an AMD Ryzen 9 7950X
+(16 cores, 32 threads). We used PHP 8.5.10, PHPBench 1.7.0, `ext-mdparser`, `ext-yaml`, and `ext-pcntl`.
+We turned off Xdebug and enabled CLI OPcache. Tables report modal estimates and relative standard deviation
 from five iterations, with one measured build per iteration. Timings depend on hardware and filesystem.
 
 Full rebuilds use `--no-cache` and one warmup, so measured builds include replacing existing output.
@@ -137,7 +139,7 @@ make bench CLI_ARGS="'--filter=benchFullRebuild|benchIncrementalNoChanges' --ite
 make bench CLI_ARGS='--filter=benchIncrementalSingleChangedEntry --iterations=5 --report=aggregate'
 ```
 
-UI translation lookup microbenchmarks (9 September 2026), using the same environment with
+UI translation lookup microbenchmarks (September 9, 2026), using the same environment with
 100,000 revisions and seven iterations per subject:
 
 | Benchmark | Time | Relative standard deviation |
@@ -153,4 +155,4 @@ make bench CLI_ARGS='--filter=UiTextBench --revs=100000 --iterations=7 --report=
 
 `PortableWorkerPoolBench` tracks the startup and job-transport overhead of two portable worker processes used by parallel builds.
 
-Benchmarks are run with xdebug disabled automatically (`make bench` sets `XDEBUG_MODE=off`).
+`make bench` sets `XDEBUG_MODE=off` to turn off Xdebug automatically.

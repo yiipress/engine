@@ -17,7 +17,7 @@ interface ContentImporterInterface
 
 - **`options()`** — returns a list of `ImporterOption` objects declaring what CLI options this importer accepts. Each option becomes a `--name` flag in the `yii import` command.
 - **`import()`** — receives resolved option values as `$options` (keyed by option name), creates `.md` files in `$targetDirectory/$collection/`, copies media to `$targetDirectory/$collection/assets/`, and creates `_collection.yaml` if missing.
-- **`name()`** — returns the unique identifier used as the `source` argument in `yii import` (e.g., `telegram`, `wordpress`).
+- **`name()`** — returns the unique identifier used as the `source` argument in `yii import` (for example, `telegram`, `wordpress`).
 
 ### ImporterOption
 
@@ -37,7 +37,7 @@ new ImporterOption(
 - **`description`** — help text shown in `yii import --help`.
 - **`required`** — whether the option must be provided. The command validates this before calling `import()`.
 - **`default`** — default value when the option is not provided (only for optional options).
-- **`path`** — whether the option value is a filesystem path. Path options are resolved relative to the project root; non-path options such as comma-separated IDs are passed through unchanged.
+- **`path`** — whether the option value is a filesystem path. Path options are resolved relative to the project root. Non-path options such as comma-separated IDs are passed through unchanged.
 
 ### ImportResult
 

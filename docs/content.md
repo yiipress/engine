@@ -39,7 +39,7 @@ content/
 
 Put YAML files in `content/data/` to expose structured site data to templates. Each `.yaml` or `.yml` file becomes one key in the `$data` template variable using the file name without the extension.
 
-For example, `content/data/company.yaml`:
+For example, suppose `content/data/company.yaml` contains this data.
 
 ```yaml
 name: Acme
@@ -47,7 +47,7 @@ links:
   - /about/
 ```
 
-is available in templates as:
+Use this data in templates as follows.
 
 ```php
 <?= $h($data['company']['name']) ?>
@@ -55,7 +55,7 @@ is available in templates as:
 
 ## Collections
 
-First-level directories under `content/` are **collections** (e.g., `blog/`, `docs/`).
+First-level directories under `content/` are **collections** (for example, `blog/`, `docs/`).
 Each collection groups related entries and can have its own pagination, sorting, and template settings.
 
 A collection directory must contain a `_collection.yaml` file that defines collection-level metadata:
@@ -80,7 +80,7 @@ feed_limit: 20
 - **sort_order** — `desc` (default) or `asc`
 - **entries_per_page** — number of entries per page, `0` for no pagination
 - **feed** — `true` to generate RSS, Atom, and JSON Feed files for this collection and include its entries in site-wide `/feed.xml`, `/rss.xml`, and `/feed.json`
-- **feed_limit** — maximum entries rendered into each collection feed (default: `20`, `0` for unlimited); site-wide feeds use the default limit
+- **feed_limit** — maximum entries rendered into each collection feed (default: `20`, `0` for unlimited). Site-wide feeds use the default limit
 - **listing** — `true` to generate a collection index page (default: `true`)
 - **navigation_pager** — `true` to render previous/next page links from the configured sidebar navigation (default: `false`)
 
@@ -129,28 +129,28 @@ extra:
 ---
 ```
 
-- **title** — entry title; if omitted, inferred from the first `# Heading` in the markdown body. Files with no title (neither in front matter nor as H1) are skipped with a console warning
-- **date** — publication date (`YYYY-MM-DD` or `YYYY-MM-DDTHH:MM:SS+00:00`); entries with a future date are excluded from build by default (scheduling). Invalid dates fail the build with the source file path.
-- **slug** — URL slug; overrides filename-derived slug
+- **title** — entry title. If you omit it, YiiPress takes the title from the first `# Heading` in the markdown body. Files with no title (neither in front matter nor as H1) are skipped with a console warning
+- **date** — publication date (`YYYY-MM-DD` or `YYYY-MM-DDTHH:MM:SS+00:00`). Entries with a future date are excluded from build by default (scheduling). Invalid dates fail the build with the source file path.
+- **slug** — URL slug that overrides the slug from the filename
 - **draft** — `true` to exclude from build (default: `false`)
 - **tags** — list of tag slugs
 - **categories** — list of category slugs
 - **authors** — list of author slugs (referencing files in `content/authors/`)
-- **image** — featured image URL (absolute, or root-relative path resolved against `base_url`); used as `og:image` for social sharing. Falls back to the site-level `image` in `config.yaml`
-- **summary** — manual excerpt; if omitted, auto-generated from content
-- **permalink** — per-entry URL override; takes precedence over collection pattern. Permalinks must be root-relative paths with a trailing slash, must not contain repeated `/`, `.` or `..` path segments, and must be unique across generated entries and standalone pages.
+- **image** — featured image URL (absolute, or root-relative path resolved against `base_url`). YiiPress uses it as `og:image` for social sharing. Falls back to the site-level `image` in `config.yaml`
+- **summary** — manual excerpt. If you omit it, YiiPress generates one from the content
+- **permalink** — per-entry URL that overrides the collection pattern. Permalinks must be root-relative paths with a trailing slash, must not contain repeated `/`, `.` or `..` path segments, and must be unique across generated entries and standalone pages.
 - **aliases** — old URLs for this entry. YiiPress writes redirect pages from each alias to the entry permalink, or to `redirect_to` when the entry is itself a redirect. Aliases are site-root paths, must be unique across aliases and generated page permalinks, and are not added to feeds, listings, or sitemap
 - **layout** — template layout name (default: collection-specific or `entry`)
-- **theme** — theme name for this entry; overrides the site-level default (see [Templates](templates.md))
-- **show_title** — set to `false` to suppress the generated entry `<h1>` while retaining the title for metadata and navigation. The legacy `showTitle` key remains supported; `show_title` wins when both are present
+- **theme** — theme name for this entry. It overrides the site-level default (see [Templates](templates.md))
+- **show_title** — set to `false` to suppress the generated entry `<h1>` while retaining the title for metadata and navigation. The legacy `showTitle` key remains supported. The `show_title` key wins when both are present
 - **weight** — integer for custom sorting in non-blog collections (lower = first)
-- **language** — language code for multilingual content (e.g., `en`, `ru`)
-- **redirect_to** — URL to redirect to; generates a redirect HTML page (with `<meta http-equiv="refresh">`, JS `window.location.replace()`, and `<link rel="canonical">`) instead of rendering content. Redirect entries are excluded from feeds, sitemaps, listings, archives, and taxonomy pages. Root-relative targets such as `/new-url/` are YiiPress site-root paths; when `base_url` includes a deployment path, YiiPress prefixes that path in the generated redirect target. Absolute URLs are emitted unchanged
-- **previous**, **next** — per-entry pager overrides. Omit a direction to inherit its link from sidebar navigation when `navigation_pager` is enabled for the collection, set it to `false` to hide that direction, or provide both `text` and `link` for a custom link. Custom links also work when collection navigation paging is disabled. Relative and root-relative internal links and absolute HTTP(S) links are accepted; unsafe URL schemes fail the build. Root-relative links are rendered relative to the output page, so they work when `base_url` contains a deployment subdirectory
-- **edit_link** — set to `false` to hide the edit-page action for this entry. When omitted, set to `null`, or set to `true`, the entry inherits the site-wide `edit_page` configuration. The legacy `editLink` key remains supported; `edit_link` wins when both are present. This does not affect the report-issue action
-- **faq_level** — controls where `[question]` shortcodes appear. Omit it or set it to `false` to keep each question inline, use `0` to collect all questions at the end of the page, or use a heading level from `1` to `6` to collect questions at the end of each matching heading section
-- **toc** — controls table-of-contents headings for this entry. Omit it to inherit the site-wide `toc` setting; use `false` to disable the entry TOC, an integer from `1` to `6` for one heading level, `[min, max]` for an inclusive range, or `deep` for levels 2–6. Heading IDs remain available even when the visible TOC is disabled
-- **last_updated** — set to `true` or `false` to override last-updated output for this entry. When omitted or set to `null`, the entry inherits the site-wide `last_updated` setting. Disabled entries do not read the source modification time
+- **language** — language code for multilingual content (for example, `en`, `ru`)
+- **redirect_to** — redirect destination. YiiPress generates a redirect HTML page (with `<meta http-equiv="refresh">`, JS `window.location.replace()`, and `<link rel="canonical">`) instead of rendering content. Redirect entries are excluded from feeds, sitemaps, listings, archives, and taxonomy pages. Root-relative targets such as `/new-url/` are YiiPress site-root paths. When `base_url` includes a deployment path, YiiPress prefixes that path in the generated redirect target. Absolute URLs are emitted unchanged
+- **previous**, **next** — per-entry pager overrides. If you enable `navigation_pager` for a collection, each direction inherits its link from the sidebar. Set a direction to `false` to hide it. Supply both `text` and `link` for a custom link, even with paging off. Use relative or root-relative internal links or absolute HTTP or HTTPS links. Unsafe URL schemes fail the build. YiiPress makes root-relative links relative to the output page so they work when `base_url` contains a deployment subdirectory
+- **edit_link** — set to `false` to hide the edit-page action for this entry. When omitted, set to `null`, or set to `true`, the entry inherits the site-wide `edit_page` configuration. The legacy `editLink` key remains supported. The `edit_link` key wins when both are present. This does not affect the report-issue action
+- **faq_level** — controls where `[question]` shortcodes appear. Omit it or set it to `false` to keep each question inline. Use `0` to collect all questions at the end of the page. Use a heading level from `1` to `6` to collect questions at the end of each matching heading section
+- **toc** — controls table-of-contents headings for this entry. Omit it to inherit the site-wide `toc` setting. Use `false` to hide the table of contents. Choose an integer from `1` to `6` for one heading level, `[min, max]` for an inclusive range, or `deep` for levels 2–6. Heading IDs remain available even if you hide the table of contents
+- **last_updated** — set to `true` or `false` to override last-updated output for this entry. When omitted or set to `null`, the entry inherits the site-wide `last_updated` setting. With this option off, YiiPress skips reading the source modification time
 - **extra** — arbitrary key-value pairs accessible in templates
 
 Pager precedence is resolved independently for each direction: an entry override wins, an omitted
@@ -177,7 +177,7 @@ At build time, `.md` paths are resolved to the actual permalinks. Relative paths
 
 If a `.md` path does not match any known content file, the link is left unchanged.
 
-Root-relative links and image paths such as `[about](/about/)` or `![logo](/assets/logo.svg)` are YiiPress site-root paths. In rendered pages, `href` and `src` values that start with a single `/` (in Markdown links and raw HTML alike) are rewritten relative to the current page, the same way the `$url()` template helper does, so they keep working when `base_url` has a deployment path such as `https://user.github.io/project/`. Raw HTML values may be quoted (`href="/about/"`) or unquoted (`href=/about/`). In feeds they become absolute URLs under `base_url`. Protocol-relative (`//cdn.example.com/…`) and absolute URLs are left unchanged.
+Root-relative links and image paths such as `[about](/about/)` or `![logo](/assets/logo.svg)` are YiiPress site-root paths. YiiPress rewrites `href` and `src` values that start with a single `/` relative to the current page. This applies to both Markdown and raw HTML and matches the `$url()` template helper. Links keep working when `base_url` has a deployment path such as `https://user.github.io/project/`. Raw HTML values may be quoted (`href="/about/"`) or unquoted (`href=/about/`). In feeds they become absolute URLs under `base_url`. Protocol-relative (`//cdn.example.com/…`) and absolute URLs are left unchanged.
 
 ### Permalinks
 
@@ -333,7 +333,7 @@ sidebar:
 
 You can define any number of menus. Each item has a `title`, an optional `url`, and supports nested `children` for sub-navigation. Items without `url` render as section labels, which is useful for grouped sidebars.
 
-In the bundled `minimal` theme, a menu named `sidebar` enables a documentation layout for entries whose permalink appears in that sidebar. Those pages render the sidebar navigation on the left and the generated table of contents on the right. Set `aside: false` in an entry's front matter to hide only its right-hand documentation aside; heading IDs and table-of-contents data remain available to custom templates. Omitting `aside` (or setting it to `true`) keeps the default documentation layout. Blog entries and other pages that are not listed in `sidebar` keep the regular article layout.
+In the bundled `minimal` theme, a menu named `sidebar` enables a documentation layout for entries whose permalink appears in that sidebar. Those pages render the sidebar navigation on the left and the generated table of contents on the right. Set `aside: false` in an entry's front matter to hide only the panel on the right. Heading IDs and table-of-contents data remain available to custom templates. Omitting `aside` (or setting it to `true`) keeps the default documentation layout. Blog entries and other pages that are not listed in `sidebar` keep the regular article layout.
 
 To localize menu labels, make `title` a language map instead of a scalar:
 
@@ -354,7 +354,7 @@ main:
         url: /docs/getting-started/
 ```
 
-YiiPress resolves menu labels using the current UI language. If a menu item does not have a label for that language, it falls back to the site's default language, then to English, and finally to the first title value defined for that item. In the bundled `minimal` theme, changing the remembered UI language also updates rendered menu labels in the header and footer.
+YiiPress resolves menu labels using the current UI language. If a menu item does not have a label for that language, it falls back to the site's default language, then to English. If both are missing, YiiPress uses the first title for that item. In the bundled `minimal` theme, changing the remembered UI language also updates rendered menu labels in the header and footer.
 
 ### Using navigation in templates
 
@@ -404,13 +404,13 @@ Reference assets from markdown using site-root paths:
 ```
 
 All `assets/` directories are copied to the build output preserving their path structure.
-When asset fingerprinting is enabled, these root-relative asset paths are rewritten relative to each
-generated page, which keeps them valid for deployments under a subdirectory such as GitHub Pages
+If you enable asset fingerprinting, YiiPress rewrites these root-relative asset paths relative to each
+generated page. This keeps them valid for deployments under a subdirectory such as GitHub Pages
 project sites. Atom, RSS and JSON feeds use absolute URLs with the same fingerprinted filenames.
 Absolute asset URLs match the configured site's scheme and host without regard to case, while paths remain
 case-sensitive and must stay within the configured base path.
 Explicit HTTPS port 443 and HTTP port 80 match their omitted defaults. Absolute base URLs may omit the
-trailing slash; asset URLs still keep the separator and do not match sibling base paths.
+trailing slash. Asset URLs still keep the separator and do not match sibling base paths.
 Absolute asset paths resolve `.` and `..` segments before checking the base path. Paths that resolve outside
 that base are left unchanged. Percent-encoded asset filenames, such as `my%20photo.jpg`, can match local files.
 YiiPress decodes the filename once for lookup and encodes the fingerprinted path when writing the URL, keeping

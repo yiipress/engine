@@ -10,7 +10,7 @@ This page is for engine developers and advanced contributors. User-facing concep
 - **Native hot paths** — Markdown, YAML, and syntax highlighting use native extensions where possible.
 - **No unnecessary shared state** — parallel workers render independent pages and write independent files.
 - **Composition over inheritance** — processors, parsers, importers, and writers are composed through [Yii3 DI](https://yiisoft.github.io/docs/guide/concept/di-container.html).
-- **Late body parsing** — front matter is indexed first; Markdown bodies are read and rendered when output needs them.
+- **Late body parsing** — front matter is indexed first. Markdown bodies are read and rendered when output needs them.
 
 ## Domain Model
 
@@ -83,7 +83,7 @@ The index resolves:
 
 The index is built once per build and then treated as read-only.
 
-Entries store raw Markdown, not rendered HTML. The index keeps references rather than copies; for example, taxonomy terms reference entry objects instead of duplicating entry data.
+Entries store raw Markdown, not rendered HTML. The index keeps references rather than copies. For example, taxonomy terms reference entry objects instead of duplicating entry data.
 
 The `yiipress new` command normalizes generated entry filenames through `Slugifier`, which keeps Unicode letters in output paths and uses `yiisoft/strings` for UTF-8 casing.
 
@@ -146,9 +146,9 @@ Writers turn page objects and indexed aggregate data into files:
 - `sitemap.xml`, `robots.txt`, redirects, and `404.html`;
 - copied content and theme assets.
 
-Entry pages and standalone pages can be rendered and written in parallel because each page writes to its own destination path. Each entry worker prepares the directories needed by its own task chunk before rendering, so directory creation overlaps across workers instead of delaying every worker behind a parent-process setup pass. Shared output directories tolerate concurrent creation; failures still abort the build. No-write builds do not create these directories.
+YiiPress can render and write entry pages and standalone pages in parallel because each page writes to its own destination path. Each entry worker prepares the directories needed by its own task chunk before rendering. Workers can create directories concurrently without waiting for the parent process to create them all. Shared output directories tolerate concurrent creation. Failures still abort the build. No-write builds do not create these directories.
 
-Scaffolding commands, cleanup commands, and importer media copying use `yiisoft/files` helpers for consistent filesystem errors and cross-platform directory removal. Build-path directory setup, page writes, output preparation, and bulk asset writer loops keep direct filesystem operations on their hot paths unless benchmarks show a helper abstraction is neutral or faster. Full-build replacement cleanup uses native directory traversal through `DirectoryRemover`; directory symlinks are removed as links, preserving their targets. Asset URL rewriting reuses a literal path-search pattern cached by the fingerprint manifest, invalidates it on registration, and falls back to substring searches if PCRE cannot handle the pattern.
+Scaffolding commands, cleanup commands, and importer media copying use `yiisoft/files` helpers for consistent filesystem errors and cross-platform directory removal. Build-path directory setup, page writes, output preparation, and bulk asset writer loops use direct filesystem operations. We switch to helpers only when benchmarks show equal or better performance. Full-build replacement cleanup uses native directory traversal through `DirectoryRemover`. Directory symlinks are removed as links, preserving their targets. Asset URL rewriting reuses a literal path-search pattern cached by the fingerprint manifest, invalidates it on registration, and falls back to substring searches if PCRE cannot handle the pattern.
 
 ## Performance Model
 
@@ -156,15 +156,15 @@ Performance is handled by doing less work, keeping expensive work native, and le
 
 - YAML front matter uses `yaml_parse()`.
 - Markdown uses `ext-mdparser` from `iliaal/mdparser`, backed by bundled MD4C sources.
-- Syntax highlighting uses `ext-highlighter`, backed by syntect and Rust.
-- Incremental builds reuse the build manifest and content hashes. Unchanged builds validate tracked directories, sources, and output existence before returning; they skip collecting a replacement directory inventory. Source checks hash file contents, so same-size edits with unchanged timestamps are detected. Directory checks include entry names, so rapid additions are detected even when directory timestamps match. Asset discovery filters content extensions before file type checks.
+- Syntax highlighting uses `ext-highlighter`, which uses the Rust library syntect.
+- Incremental builds reuse the build manifest and content hashes. Unchanged builds validate tracked directories, sources, and output existence before returning. They skip collecting a replacement directory inventory. Source checks hash file contents, so same-size edits with unchanged timestamps are detected. Directory checks include entry names, so rapid additions are detected even when directory timestamps match. Asset discovery filters content extensions before file type checks.
 - `--workers=auto` detects CPU capacity and caps user-facing defaults to avoid spawning too many workers for small builds.
 - OPCache can reuse compiled PHP templates when the runtime enables it.
 - JIT and preloading remain available to source installs where the PHP runtime is managed directly.
 
-Parallel builds spawn independent worker processes (`proc_open()`) rather than forking. Forked workers would inherit the running PHAR's file descriptor and its shared read offset, so two workers autoloading a class for the first time at once could race on that offset and corrupt the decompression (a phar crc32 mismatch, or a class body full of another file's bytes); independent processes each get their own file descriptor, so there is nothing to race on. This holds on every platform, not just Windows. The internal `worker` command used for these child processes remains executable but is hidden from the user-facing command list. Each worker receives an isolated typed rendering job — the indexed site, its assigned pages, and enough context to reconstruct its own processor pipeline and theme registry — renders them, and writes independent files. Listing and archive batches stay sequential below 256 tasks; above that, the task runner allows one worker per 128 tasks, capped by the requested worker count. This threshold amortizes independent-process startup and serialization costs; it is a heuristic, and unusually expensive custom templates may have a different crossover point.
+Parallel builds spawn independent worker processes (`proc_open()`) rather than forking. Workers that fork would inherit the file descriptor of the running PHAR and its shared read offset. Two workers autoloading a class at the same time could race on that offset and corrupt decompression. This can cause a PHAR CRC32 mismatch or load bytes from the wrong file. Independent processes each get their own file descriptor, so there is nothing to race on. This holds on every platform, not just Windows. YiiPress runs the internal `worker` command for these processes but hides it from the command list. Each worker receives a separate typed rendering job. The job includes the indexed site, assigned pages, and enough context to reconstruct the processor pipeline and theme registry. Each worker renders its pages and writes independent files. Listing and archive batches stay sequential below 256 tasks. Above that, the task runner allows one worker per 128 tasks, capped by the requested worker count. This threshold amortizes independent-process startup and serialization costs. Unusually expensive custom templates may benefit from a different threshold.
 
-This approach avoids shared memory and synchronization, at the cost of each worker re-bootstrapping its own pipeline rather than inheriting one already built in the parent. Feed generation stays sequential when fewer than 1,000 entries will be included across collection feeds. At or above that threshold, work can split per collection, capped by the requested worker count. The count respects each collection's feed limit; unlimited feeds count every entry. This is a measured heuristic for the default pipeline, and expensive custom processors may have a different crossover point. Limited collection feeds send only the selected entries to workers; the complete collection remains available for site-wide feeds and other outputs. Sitemap and robots output remain serial.
+This approach avoids shared memory and synchronization, at the cost of each worker re-bootstrapping its own pipeline rather than inheriting one already built in the parent. Feed generation stays sequential when fewer than 1,000 entries will be included across collection feeds. At or above that threshold, work can split per collection, capped by the requested worker count. The count respects each collection's feed limit. Unlimited feeds count every entry. This is a measured heuristic for the default pipeline, and expensive custom processors may have a different crossover point. Limited collection feeds send only the selected entries to workers. The complete collection remains available for site-wide feeds and other outputs. Sitemap and robots output remain serial.
 
 ## Quality Tooling
 
@@ -178,7 +178,7 @@ CI workflows use path filters and concurrency cancellation to avoid obsolete or 
 
 The development/test Docker image preserves PHPDoc comments in OPcache because Rector/PHPStan dependencies read annotations at runtime. Production keeps comment stripping enabled. After changing Docker PHP configuration, rebuild the development image with `make build` before running quality tools.
 
-Native macOS test, packaging, and release jobs use the Apple silicon `macos-15` runner. PHP setup requires a Homebrew-supported macOS version; `macos-14` can fail before dependencies or tests run because PHP dependencies no longer have supported Homebrew bottles.
+Native macOS test, packaging, and release jobs use the Apple silicon `macos-15` runner. PHP setup requires a Homebrew-supported macOS version. `macos-14` can fail before dependencies or tests run because PHP dependencies no longer have supported Homebrew bottles.
 
 ## Caching
 
@@ -192,13 +192,13 @@ The cache stores:
 
 Build manifests are treated as disposable cache metadata: missing, unreadable, corrupt, or structurally invalid manifests reset incremental state and trigger normal rebuild work instead of failing the build. Manifest saves write a uniquely named temporary file in the target directory and replace the manifest atomically after the full JSON payload is written.
 
-Shared outputs use per-output dependency fingerprints: listing and taxonomy pages track their selected entries and pagination; date archives track their groups; author pages track profiles and entries; feeds track only entries within their configured limit. Sitemap dependencies track URLs and dates, so a body-only edit can leave it untouched. Global dependencies include configuration, navigation, authors, asset fingerprints, and the cross-reference map. Filtering happens before worker dispatch.
+Shared outputs use per-output dependency fingerprints: listing and taxonomy pages track their selected entries and pagination. Date archives track their groups. Author pages track profiles and entries. Feeds track only entries within their configured limit. Sitemap dependencies track URLs and dates, so a body-only edit can leave it untouched. Global dependencies include configuration, navigation, authors, asset fingerprints, and the cross-reference map. Filtering happens before worker dispatch.
 
 The output inventory removes obsolete listing, archive, taxonomy, author, feed, and sitemap files, while preserving paths newly owned by entries or assets. Missing output files trigger regeneration. Changed build flags and configuration inventories invalidate reuse. Future publication deadlines use the same time as content filtering and prevent the next build from returning early after a deadline passes. Author profiles are tracked as configuration dependencies.
 
 Custom templates and project processors can read arbitrary other content, so builds with them conservatively regenerate entries and shared outputs whenever a rebuild is needed. Entry dependencies involving related posts, multiple languages, navigation pagers, or changed cross-reference targets also force entry regeneration. This preserves the same build pipeline for production and live preview.
 
-Shared-output metadata is invalidated before writing and saved atomically only after a successful build. Missing or corrupt metadata for an existing managed output triggers a full replacement, which also removes outputs whose ownership can no longer be recovered. `--no-cache` invalidates this metadata without building a replacement inventory; the next normal build reconstructs it. Manifest recording rehashes each source to detect edits after the initial change check, even when size and timestamps match. Shared-output keys reuse these recorded hashes, and output-directory remapping changes paths without rehashing. These checks cost more than timestamp-only unchanged-build detection; see [the measurements](benchmarking.md#current-results-8-september-2026).
+Shared-output metadata is invalidated before writing and saved atomically only after a successful build. Missing or corrupt metadata for an existing managed output triggers a full replacement, which also removes outputs whose ownership can no longer be recovered. `--no-cache` invalidates this metadata without building a replacement inventory. The next normal build reconstructs it. Manifest recording rehashes each source to detect edits after the initial change check. This catches edits even when the file size and timestamps stay the same. Shared-output keys reuse these recorded hashes, and output-directory remapping changes paths without rehashing. These checks cost more than timestamp-only unchanged-build detection. See [the measurements](benchmarking.md#current-results-8-september-2026).
 
 `yiipress clean` removes both configured output and the relevant build cache.
 
