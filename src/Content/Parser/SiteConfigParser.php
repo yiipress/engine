@@ -93,8 +93,29 @@ final class SiteConfigParser
                 ? new SiteDataParser()->parse(dirname($filePath) . '/data')
                 : [],
             processors: self::parseProcessorConfig($data['processors'] ?? null),
+            lifecyclePlugins: self::parseLifecyclePlugins($data['lifecycle_plugins'] ?? [], $filePath),
             icons: new SiteIconFinder()->find(dirname($filePath)),
         );
+    }
+
+    /**
+     * @return list<string>
+     */
+    private static function parseLifecyclePlugins(mixed $value, string $filePath): array
+    {
+        if (!is_array($value) || !array_is_list($value)) {
+            throw new InvalidContentConfigException('lifecycle_plugins must be a list of PHP files.', $filePath);
+        }
+
+        $plugins = [];
+        foreach ($value as $path) {
+            if (!is_string($path) || !preg_match('~^(?:[\w.-]+/)*[\w.-]+\.php$~D', $path) || in_array('..', explode('/', $path), true)) {
+                throw new InvalidContentConfigException('Use relative PHP paths under lifecycle-plugins/ for lifecycle_plugins.', $filePath);
+            }
+            $plugins[] = $path;
+        }
+
+        return $plugins;
     }
 
     private static function parseOptionalString(mixed $value): ?string

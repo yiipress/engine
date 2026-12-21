@@ -67,6 +67,7 @@ editor: code
 - **permalink** — default permalink pattern (overridden by collection or entry)
 - **taxonomies** — list of enabled taxonomy types
 - **theme** — default theme name for the site (see [Templates](templates.md))
+- **lifecycle_plugins** — ordered list of [project lifecycle plugins](plugins.md#project-lifecycle-plugins) under `lifecycle-plugins/`. Defaults to an empty list.
 - **highlight_theme** — built-in syntect theme used for fenced code block highlighting. Defaults to `InspiredGitHub`. Available built-in themes include `InspiredGitHub`, `Solarized (dark)`, `Solarized (light)`, `base16-ocean.dark`, `base16-ocean.light`, `base16-eighties.dark`, and `base16-mocha.dark`
 - **image** — default Open Graph image URL (absolute, or root-relative path resolved against `base_url`). YiiPress uses it as a fallback when an entry has no `image` front matter field
 - **twitter** — Twitter/X account handle (for example, `@example`) added to `twitter:site` meta tag on all pages

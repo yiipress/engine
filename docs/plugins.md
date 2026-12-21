@@ -599,6 +599,45 @@ Available events:
 - `RenderStartedEvent` — fired before an entry or standalone page render starts
 - `RenderFinishedEvent` — fired after final page HTML is rendered. Listeners may replace the HTML via `setHtml()`
 
+### Project lifecycle plugins
+
+To register listeners in a project, list trusted PHP files in `config.yaml` in execution order.
+Paths are relative to `<content-dir>/lifecycle-plugins/`. YiiPress only loads the files you list.
+
+```yaml
+lifecycle_plugins:
+  - badge/main.php
+```
+
+Create `lifecycle-plugins/badge/main.php` in the content directory. Registration version 1
+maps each supported event class to one callable per plugin.
+
+```php
+<?php
+use YiiPress\Hook\RenderFinishedEvent;
+
+return [
+    'version' => 1,
+    'listeners' => [
+        RenderFinishedEvent::class => static function (RenderFinishedEvent $event): void {
+            $event->setHtml(str_replace('</body>', '<footer>Preview</footer></body>', $event->html()));
+        },
+    ],
+];
+```
+
+Application listeners run first, followed by the project listeners. Remove a path from
+`lifecycle_plugins` to disable that plugin. Keep registration free of side effects because the
+build process and each entry worker load the file independently, even when a build can skip
+rendering. Put work in the listeners themselves. An unchanged build skips the events.
+
+The `lifecycle-plugins/` directory is reserved for private source and support files. YiiPress
+excludes it from published assets and collection discovery. When plugins are enabled, changes
+in this directory trigger a rebuild. Use `assets/` for public files. Plugins run with the
+permissions of the build process, so review their source before enabling them.
+
+### Application listeners
+
 Register listeners in the Yii event configuration group:
 
 ```php
@@ -632,4 +671,4 @@ Then include that file in `config/configuration.php`:
 
 The process that renders the entry dispatches its render events. With multiple workers, this is an independent worker process. `RenderFinishedEvent::setHtml()` works in parallel builds because the worker writes the returned HTML. The parent process cannot see counters, collected permalinks, or object changes that listeners keep in worker memory. Use build-level events, external storage, or a single worker for aggregation that must survive the whole build.
 
-When no event dispatcher is injected, hooks use a fast null path and do not allocate per-render event objects. In the default YiiPress app configuration, `yiisoft/yii-event` provides the dispatcher and empty listener collection.
+When no project plugins are enabled and no event dispatcher is injected, hooks use a fast null path and do not allocate per-render event objects. In the default YiiPress app configuration, `yiisoft/yii-event` provides the dispatcher and empty listener collection.
